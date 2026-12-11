@@ -14,16 +14,23 @@
       "title": "Maps",
       "description": "",
       "created": "2026-12-11T23:10:28.284Z"
+    },
+    {
+      "id": "mxjmi6l8p5vkr",
+      "slug": "diagrams",
+      "title": "Diagrams",
+      "description": "",
+      "created": "2026-12-11T23:34:44.444Z"
     }
   ],
   "blocks": [
     {
-      "id": "mxjmhe667yoyp",
-      "created": "2026-12-11T23:34:07.614Z",
-      "title": "",
       "channels": [
         "mxjl765lw9qm7"
       ],
+      "id": "mxjmhe667yoyp",
+      "created": "2026-12-11T23:34:07.614Z",
+      "title": "",
       "type": "image",
       "src": "media/mxjmhe667yoyp.png",
       "source": "https://i.pinimg.com/736x/30/d9/14/30d9145917d64a00a6d0cbfdc092c0e5.jpg",
