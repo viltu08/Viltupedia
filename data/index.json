@@ -32,6 +32,19 @@
   ],
   "blocks": [
     {
+      "id": "mxjn9nnqeqy06",
+      "created": "2026-12-11T23:56:06.278Z",
+      "title": "",
+      "channels": [
+        "mxjlmz0c2zd4a"
+      ],
+      "type": "image",
+      "src": "media/mxjn9nnqeqy06.png",
+      "source": "https://i.pinimg.com/736x/c6/5f/01/c65f01a616c7f5620c37417d219326dc.jpg",
+      "width": 600,
+      "height": 800
+    },
+    {
       "channels": [
         "mxjn0p0pq1qb8"
       ],
