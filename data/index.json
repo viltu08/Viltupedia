@@ -1,12 +1,20 @@
 {
   "title": "Viltupedia",
-  "channels": [],
+  "channels": [
+    {
+      "id": "mxjl765lw9qm7",
+      "slug": "index-and-lists",
+      "title": "Index and Lists",
+      "description": "",
+      "created": "2026-12-11T22:58:11.050Z"
+    }
+  ],
   "blocks": [
     {
+      "channels": [],
       "id": "mxjjnb600br0f",
       "created": "2026-12-11T22:14:44.808Z",
       "title": "",
-      "channels": [],
       "type": "image",
       "src": "media/mxjjnb600br0f.png",
       "source": null,
