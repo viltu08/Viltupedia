@@ -1,3 +1,6 @@
+// Viltupedia — a small board that stores everything in its own GitHub repo.
+// Visitors read data/index.json + media/ from GitHub Pages.
+// The owner adds a GitHub token in Settings; edits are then committed through the GitHub API.
 
 const SETTINGS_KEY = 'scrapbook:settings';
 const DATA_PATH = 'data/index.json';
@@ -15,11 +18,11 @@ const state = {
 };
 const localUrls = new Map();  // media path -> blob: URL for images uploaded this session
 
-function emptyData() { return { title: 'Scrapbook', channels: [], blocks: [] }; }
+function emptyData() { return { title: 'Viltupedia', channels: [], blocks: [] }; }
 function normalize(d) {
   d = d && typeof d === 'object' ? d : {};
   return {
-    title: d.title || 'Scrapbook',
+    title: d.title || 'Viltupedia',
     channels: Array.isArray(d.channels) ? d.channels : [],
     blocks: Array.isArray(d.blocks) ? d.blocks.map(b => ({ channels: [], ...b })) : [],
   };
@@ -451,17 +454,17 @@ function render() {
       return `<a class="channel-card" href="#/c/${encodeURIComponent(c.slug)}" data-drop-channel="${esc(c.id)}">
         <div class="channel-card__title">${esc(c.title)}</div>
         <div class="channel-card__thumbs">${thumbs}</div>
-        <div class="channel-card__meta">${own.length} block${own.length === 1 ? '' : 's'} · ${timeAgo(lastTouched(c) ? new Date(lastTouched(c)).toISOString() : c.created)}</div>
+        <div class="channel-card__meta">${own.length} ${own.length === 1 ? 'galaxy' : 'galaxies'} · ${timeAgo(lastTouched(c) ? new Date(lastTouched(c)).toISOString() : c.created)}</div>
       </a>`;
     }).join('');
     app.innerHTML = `
       <div class="page-head">
         <h1>${esc(state.data.title)}</h1>
-        <p>${channels.length} channel${channels.length === 1 ? '' : 's'} · ${state.data.blocks.length} blocks</p>
-        ${owner ? '<div class="hint">Paste or drop anything here to add it unsorted, or drop it onto a channel.</div>' : ''}
+        <p>${channels.length} multiverse${channels.length === 1 ? '' : 's'} · ${state.data.blocks.length} galaxies</p>
+        ${owner ? '<div class="hint">Paste or drop anything here to add it unsorted, or drop it onto a multiverse.</div>' : ''}
       </div>
       <div class="grid">
-        ${owner ? '<button class="channel-card channel-card--new" data-action="new-channel">+ New channel</button>' : ''}
+        ${owner ? '<button class="channel-card channel-card--new" data-action="new-channel">+ New multiverse</button>' : ''}
         ${cards}
       </div>
       ${!channels.length && !owner ? '<div class="empty">Nothing here yet.</div>' : ''}`;
@@ -469,17 +472,17 @@ function render() {
     let head;
     if (route.view === 'channel') {
       const ch = state.data.channels.find(c => c.slug === route.slug);
-      if (!ch) { app.innerHTML = '<div class="empty">Channel not found. <a href="#/">Back to channels</a></div>'; return; }
+      if (!ch) { app.innerHTML = '<div class="empty">Multiverse not found. <a href="#/">Back to multiverses</a></div>'; return; }
       const n = blocksFor(route).length;
       head = `<div class="page-head">
         <h1>${esc(ch.title)}</h1>
         ${ch.description ? `<p>${esc(ch.description)}</p>` : ''}
-        <div class="meta"><span>${n} block${n === 1 ? '' : 's'}</span><span>Started ${fmtDate(ch.created)}</span>
-          ${owner ? `<button class="btn--link" data-action="edit-channel" data-id="${esc(ch.id)}">Edit channel</button>` : ''}</div>
+        <div class="meta"><span>${n} ${n === 1 ? 'galaxy' : 'galaxies'}</span><span>Started ${fmtDate(ch.created)}</span>
+          ${owner ? `<button class="btn--link" data-action="edit-channel" data-id="${esc(ch.id)}">Edit multiverse</button>` : ''}</div>
         ${addHint}
       </div>`;
     } else {
-      head = `<div class="page-head"><h1>All blocks</h1><p>${state.data.blocks.length} blocks</p>${addHint}</div>`;
+      head = `<div class="page-head"><h1>All galaxies</h1><p>${state.data.blocks.length} galaxies</p>${addHint}</div>`;
     }
     const list = blocksFor(route);
     app.innerHTML = head + (list.length
@@ -548,8 +551,8 @@ function renderBlockModal(route) {
         ${b.type === 'link' ? `<div class="kv"><strong>URL</strong><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></div>` : ''}
         ${b.type === 'image' && !b.remote ? `<div class="kv"><strong>File</strong><a href="${esc(imgSrc(b.src))}" target="_blank" rel="noopener">${esc(b.src.split('/').pop())}</a>${b.width ? ` · ${b.width}×${b.height}` : ''}</div>` : ''}
         ${b.remote ? `<div class="kv"><strong>Note</strong>Linked from the original site, not copied — it may disappear if they remove it.</div>` : ''}
-        <div class="kv"><strong>Channels</strong><div class="conn-list">${conns || (owner ? '<span>No channels yet</span>' : '<span>—</span>')}</div></div>
-        ${owner ? `<div style="margin-top:auto"><button class="btn btn--danger" data-action="delete-block">Delete block</button></div>` : ''}
+        <div class="kv"><strong>Multiverses</strong><div class="conn-list">${conns || (owner ? '<span>No multiverses yet</span>' : '<span>—</span>')}</div></div>
+        ${owner ? `<div style="margin-top:auto"><button class="btn btn--danger" data-action="delete-block">Delete galaxy</button></div>` : ''}
       </aside>
     </div>
   </div>`;
@@ -598,16 +601,16 @@ function dialog(html, onSubmit) {
 
 function channelDialog(ch) {
   dialog(`
-    <h2>${ch ? 'Edit channel' : 'New channel'}</h2>
+    <h2>${ch ? 'Edit multiverse' : 'New multiverse'}</h2>
     <label class="field"><span>Title</span><input name="title" required value="${esc(ch?.title || '')}"></label>
     <label class="field"><span>Description</span><textarea name="description">${esc(ch?.description || '')}</textarea></label>
     <div class="actions">
-      ${ch ? '<button class="btn btn--danger" value="delete">Delete channel</button><span class="spacer"></span>' : ''}
+      ${ch ? '<button class="btn btn--danger" value="delete">Delete multiverse</button><span class="spacer"></span>' : ''}
       <button class="btn" data-dismiss>Cancel</button>
       <button class="btn btn--dark" value="save">${ch ? 'Save' : 'Create'}</button>
     </div>`, (fd, form, submitter) => {
     if (submitter?.value === 'delete') {
-      if (!confirm(`Delete “${ch.title}”? Its blocks stay in All blocks.`)) return false;
+      if (!confirm(`Delete “${ch.title}”? Its galaxies stay in All galaxies.`)) return false;
       change(d => {
         d.channels = d.channels.filter(c => c.id !== ch.id);
         d.blocks.forEach(b => { b.channels = (b.channels || []).filter(c => c !== ch.id); });
@@ -633,7 +636,7 @@ function addDialog() {
   const chId = currentChannelId();
   const opts = `<option value="">Unsorted</option>` + state.data.channels.map(c => `<option value="${esc(c.id)}" ${c.id === chId ? 'selected' : ''}>${esc(c.title)}</option>`).join('');
   const { form, close } = dialog(`
-    <h2>Add blocks</h2>
+    <h2>Add galaxies</h2>
     <div class="paste-zone" contenteditable="true" data-paste-zone>Click here and paste an image, link or text</div>
     <label class="field"><span>…or choose image files</span><input type="file" name="files" accept="image/*" multiple></label>
     <label class="field"><span>…or type a URL or some text</span><textarea name="text" placeholder="https://… or a note"></textarea></label>
@@ -735,7 +738,7 @@ document.addEventListener('click', e => {
   else if (action === 'delete-block') {
     e.preventDefault();
     const b = state.data.blocks.find(x => x.id === openBlockId);
-    if (!b || !confirm('Delete this block?')) return;
+    if (!b || !confirm('Delete this galaxy?')) return;
     closeModal();
     change(d => { d.blocks = d.blocks.filter(x => x.id !== b.id); }, `Delete block ${b.id}`)
       .then(() => {
