@@ -11,6 +11,19 @@
   ],
   "blocks": [
     {
+      "id": "mxjlbip89qlmm",
+      "created": "2026-12-11T23:01:33.932Z",
+      "title": "",
+      "channels": [
+        "mxjl765lw9qm7"
+      ],
+      "type": "image",
+      "src": "media/mxjlbip89qlmm.webp",
+      "source": null,
+      "width": 1240,
+      "height": 1754
+    },
+    {
       "channels": [],
       "id": "mxjjnb600br0f",
       "created": "2026-12-11T22:14:44.808Z",
