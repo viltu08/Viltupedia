@@ -1,5 +1,17 @@
 {
   "title": "Viltupedia",
   "channels": [],
-  "blocks": []
+  "blocks": [
+    {
+      "id": "mxjjnb600br0f",
+      "created": "2026-12-11T22:14:44.808Z",
+      "title": "",
+      "channels": [],
+      "type": "image",
+      "src": "media/mxjjnb600br0f.png",
+      "source": null,
+      "width": 1176,
+      "height": 1642
+    }
+  ]
 }
