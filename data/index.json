@@ -18,6 +18,19 @@
   ],
   "blocks": [
     {
+      "id": "mxjlrhahi55sd",
+      "created": "2026-12-11T23:13:58.601Z",
+      "title": "",
+      "channels": [
+        "mxjlmz0c2zd4a"
+      ],
+      "type": "image",
+      "src": "media/mxjlrhahi55sd.png",
+      "source": null,
+      "width": 1552,
+      "height": 1048
+    },
+    {
       "channels": [
         "mxjl765lw9qm7"
       ],
