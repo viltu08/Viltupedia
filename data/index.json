@@ -11,12 +11,25 @@
   ],
   "blocks": [
     {
-      "id": "mxjlblgzlulmz",
-      "created": "2026-12-11T23:01:37.523Z",
+      "id": "mxjlbnt62hyry",
+      "created": "2026-12-11T23:01:40.554Z",
       "title": "",
       "channels": [
         "mxjl765lw9qm7"
       ],
+      "type": "image",
+      "src": "media/mxjlbnt62hyry.webp",
+      "source": null,
+      "width": 2400,
+      "height": 2400
+    },
+    {
+      "channels": [
+        "mxjl765lw9qm7"
+      ],
+      "id": "mxjlblgzlulmz",
+      "created": "2026-12-11T23:01:37.523Z",
+      "title": "",
       "type": "image",
       "src": "media/mxjlblgzlulmz.jpg",
       "source": null,
