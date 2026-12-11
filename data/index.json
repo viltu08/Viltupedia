@@ -28,16 +28,23 @@
       "title": "Form",
       "description": "",
       "created": "2026-12-11T23:49:08.137Z"
+    },
+    {
+      "id": "mxjnbbuh1v0p8",
+      "slug": "publication-covers",
+      "title": "Publication Covers",
+      "description": "",
+      "created": "2026-12-11T23:57:24.281Z"
     }
   ],
   "blocks": [
     {
-      "id": "mxjn9nnqeqy06",
-      "created": "2026-12-11T23:56:06.278Z",
-      "title": "",
       "channels": [
         "mxjlmz0c2zd4a"
       ],
+      "id": "mxjn9nnqeqy06",
+      "created": "2026-12-11T23:56:06.278Z",
+      "title": "",
       "type": "image",
       "src": "media/mxjn9nnqeqy06.png",
       "source": "https://i.pinimg.com/736x/c6/5f/01/c65f01a616c7f5620c37417d219326dc.jpg",
