@@ -18,6 +18,16 @@
   ],
   "blocks": [
     {
+      "id": "mxjlqwgpmgofp",
+      "created": "2026-12-11T23:13:31.609Z",
+      "title": "",
+      "channels": [
+        "mxjlmz0c2zd4a"
+      ],
+      "type": "link",
+      "url": "https://maps.metmuseum.org/?floor=1&lang=en-GB#17/40.779448/-73.963517/-61"
+    },
+    {
       "channels": [
         "mxjl765lw9qm7"
       ],
