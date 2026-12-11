@@ -11,12 +11,12 @@
   ],
   "blocks": [
     {
-      "id": "mxjlc2jhxlqlz",
-      "created": "2026-12-11T23:01:59.645Z",
-      "title": "",
       "channels": [
         "mxjl765lw9qm7"
       ],
+      "id": "mxjlc2jhxlqlz",
+      "created": "2026-12-11T23:01:59.645Z",
+      "title": "",
       "type": "image",
       "src": "media/mxjlc2jhxlqlz.png",
       "source": null,
@@ -126,17 +126,6 @@
       "source": null,
       "width": 1240,
       "height": 1754
-    },
-    {
-      "channels": [],
-      "id": "mxjjnb600br0f",
-      "created": "2026-12-11T22:14:44.808Z",
-      "title": "",
-      "type": "image",
-      "src": "media/mxjjnb600br0f.png",
-      "source": null,
-      "width": 1176,
-      "height": 1642
     }
   ]
 }
