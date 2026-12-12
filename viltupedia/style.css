@@ -139,9 +139,12 @@ main { padding: 56px 36px 140px; }
   transition: transform .2s ease, border-color .2s ease;
 }
 .channel-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-.channel-card__title { font-family: var(--serif); font-size: 32px; line-height: 1; position: relative; z-index: 1; }
-.channel-card__meta { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); position: relative; z-index: 1; }
-.channel-card__thumbs { position: absolute; inset: 78px 20px 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.channel-card { gap: 14px; }
+.channel-card__title { font-family: var(--serif); font-size: 32px; line-height: 1.02; padding-bottom: .1em; flex: none;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.channel-card__meta { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); flex: none; }
+/* thumbnails sit in the flow between title and meta, so a two-line title pushes them down instead of overlapping */
+.channel-card__thumbs { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .channel-card__thumbs div { background-size: cover; background-position: center; border-radius: 6px; opacity: .85; }
 .channel-card--new {
   align-items: center; justify-content: center; color: var(--muted); border-style: dashed; cursor: pointer;
@@ -247,7 +250,8 @@ input[type=file] { color: var(--muted); }
   .grid { gap: 12px; }
   .block { padding: 8px; }
   .channel-card__title { font-size: 24px; }
-  .channel-card__thumbs { inset: 64px 14px 40px; }
+  .channel-card { padding: 14px; gap: 10px; }
+  .channel-card__thumbs { gap: 5px; }
   .detail { grid-template-columns: 1fr; grid-template-rows: 60vh auto; overflow: auto; }
   .detail__side { border-left: 0; border-top: 1px solid var(--line); }
   .detail__text { font-size: 20px; padding: 24px; }
