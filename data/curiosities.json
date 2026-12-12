@@ -2,6 +2,21 @@
  "channels": [],
  "blocks": [
   {
+   "id": "mxl0ofvfrx4kx",
+   "created": "2026-12-12T22:59:17.211Z",
+   "title": "Jurassic Park",
+   "tags": [],
+   "channels": [],
+   "type": "media",
+   "kind": "film",
+   "creator": "Steven Spielberg",
+   "year": "1993",
+   "status": "done",
+   "finished": "1993-10-01",
+   "url": "",
+   "cover": "media/mxl0ofvuv39g6.png"
+  },
+  {
    "channels": [],
    "tags": [],
    "id": "mxkzytm3c62u0",
