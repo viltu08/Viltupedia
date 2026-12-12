@@ -2,11 +2,11 @@
  "channels": [],
  "blocks": [
   {
+   "channels": [],
+   "tags": [],
    "id": "mxl0ofvfrx4kx",
    "created": "2026-12-12T22:59:17.211Z",
    "title": "Jurassic Park",
-   "tags": [],
-   "channels": [],
    "type": "media",
    "kind": "film",
    "creator": "Steven Spielberg",
@@ -3286,7 +3286,7 @@
    "title": "Empire",
    "creator": "William Dalrymple, Anita Anand",
    "year": "",
-   "status": "done",
+   "status": "progress",
    "finished": "",
    "cover": "media/mxkodeo9mu94h.jpg",
    "url": "",
