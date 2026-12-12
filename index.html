@@ -6,87 +6,111 @@
   <title>Vishakha Ruhela</title>
   <meta name="description" content="Vishakha Ruhela — portfolio coming soon. Meanwhile, explore Viltupedia: visual references, a globally inclusive design repository, and curiosities.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text x='0' y='14' font-size='15' fill='%23c8ff3d'>✦</text></svg>">
-  <link rel="stylesheet" href="assets/tokens.css?v=3">
+  <link rel="stylesheet" href="assets/tokens.css?v=4">
   <script>
     // old Viltupedia links (…/#/c/maps) → their new home
     const fwd = () => { if (/^#\//.test(location.hash)) location.replace('viltupedia/' + location.hash); };
     fwd(); addEventListener('hashchange', fwd);
   </script>
   <style>
-    /* Temporary homepage in the Viltupedia "observatory" style, until the portfolio is ready. */
-    :root { --bg: #0b0c11; --surface: #14161c; --line: #262a34; --fg: #ece7dc; --muted: #8d919c; --faint: #545966; }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; color: var(--fg); font: 15px/1.5 var(--font); }
+    /* Temporary homepage in the Viltupedia style, until the portfolio is ready.
+       One grid of 1pt lines: a frame, an index column, and every block is a box. No rounded corners. */
+    :root { --bg: #0b0c11; --surface: #14161c; --fg: #ece7dc; --muted: #8d919c; --faint: #545966;
+            --line: #343947; --rule: 1px solid var(--line); --idx: 64px; --cell: clamp(16px, 2vw, 28px); --pad: clamp(12px, 2.4vw, 36px); }
+    * { box-sizing: border-box; border-radius: 0; }
+    html, body { margin: 0; color: var(--fg); font: 15px/1.5 var(--font); }
     body {
-      min-height: 100vh; display: flex; flex-direction: column;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 20% 0%, rgba(200,255,61,.07), transparent 45%),
-        radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
-      background-size: 100% 100%, 28px 28px; background-attachment: fixed;
+      background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 28px 28px; background-attachment: fixed;
+      padding: 0 var(--pad);
     }
     ::selection { background: var(--accent); color: var(--accent-ink); }
     a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 
-    .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 36px; border-bottom: 1px solid var(--line); }
-    .name { font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1; }
-    .pill { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 6px 13px; border-radius: 999px; color: var(--accent-ink); background: var(--accent); }
+    .frame { min-height: 100vh; display: flex; flex-direction: column; border-left: var(--rule); border-right: var(--rule); background: rgba(11,12,17,.6); }
+    .line { display: grid; grid-template-columns: var(--idx) minmax(0, 1fr); border-bottom: var(--rule); }
+    .idx { border-right: var(--rule); display: flex; justify-content: center; padding-top: var(--cell);
+           font-family: var(--mono); font-size: 12px; color: var(--faint); }
 
-    main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 80px 36px; max-width: 1100px; }
-    .status { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; align-items: center; gap: 10px; }
-    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+    /* header */
+    .top { display: grid; grid-template-columns: var(--idx) minmax(0, 1fr) auto; border-bottom: var(--rule); }
+    .top .idx { align-items: center; padding: 0; color: var(--accent); font-size: 14px; }
+    .name { font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1; padding: 18px var(--cell); }
+    .top a.enter { display: flex; align-items: center; padding: 0 var(--cell); border-left: var(--rule);
+                   font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-ink); background: var(--accent); }
+    .top a.enter:hover { background: #d8ff70; }
+
+    /* message */
+    .status { display: flex; align-items: center; gap: 10px; padding: 14px var(--cell);
+              font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+    .status::before { content: ""; width: 8px; height: 8px; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
     @keyframes pulse { 50% { opacity: .2; } }
-    h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 8vw, 112px); line-height: .92; letter-spacing: -.02em; margin: 22px 0 26px; }
+    @media (prefers-reduced-motion: reduce) { .status::before { animation: none; } }
+    h1 { margin: 0; padding: clamp(40px, 8vh, 90px) var(--cell) clamp(30px, 5vh, 60px);
+         font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 8vw, 116px); line-height: .92; letter-spacing: -.02em; }
     h1 em { color: var(--muted); }
-    .lede { max-width: 620px; font-size: 18px; color: var(--muted); margin: 0 0 48px; }
+    .lede { margin: 0; padding: var(--cell); max-width: 760px; font-size: 18px; color: var(--muted); }
 
-    .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .door { display: flex; flex-direction: column; gap: 14px; min-height: 190px; padding: 22px; border-radius: var(--radius);
-      background: var(--surface); border: 1px solid var(--line); transition: transform .2s, border-color .2s, box-shadow .2s; }
-    .door:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 14px 40px -18px rgba(200,255,61,.35); }
-    .door b { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; }
-    .door span { color: var(--muted); font-size: 14px; }
+    /* the three doors: boxes that share their lines */
+    .doors { display: grid; grid-template-columns: var(--idx) repeat(3, minmax(0, 1fr)); border-bottom: var(--rule); flex: 1; }
+    .door { display: flex; flex-direction: column; gap: 14px; min-height: 240px; padding: var(--cell); border-right: var(--rule); transition: background .15s; }
+    .door:last-child { border-right: 0; }
+    .door:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); }
+    .door .n { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .door b { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 3vw, 44px); line-height: 1; }
+    .door span { color: var(--muted); font-size: 14px; max-width: 34ch; }
     .door i { margin-top: auto; font-style: normal; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
 
-    footer { display: flex; justify-content: space-between; gap: 16px; padding: 22px 36px; border-top: 1px solid var(--line);
-      font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); }
+    /* footer */
+    .foot { display: grid; grid-template-columns: var(--idx) minmax(0, 1fr) auto;
+            font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); }
+    .foot > span:nth-child(2) { padding: 18px var(--cell); }
+    .foot > span:last-child { display: flex; align-items: center; padding: 0 var(--cell); border-left: var(--rule); }
 
     @media (max-width: 760px) {
-      .top, main, footer { padding-left: 18px; padding-right: 18px; }
-      main { padding-top: 48px; padding-bottom: 48px; }
-      .doors { grid-template-columns: 1fr; }
-      .door { min-height: 0; }
-      footer { flex-direction: column; }
+      :root { --idx: 36px; }
+      .doors { grid-template-columns: var(--idx) minmax(0, 1fr); }
+      .doors .idx { grid-row: span 3; }
+      .door { grid-column: 2; min-height: 0; border-right: 0; border-bottom: var(--rule); }
+      .door:last-child { border-bottom: 0; }
+      .foot { grid-template-columns: var(--idx) minmax(0, 1fr); }
+      .foot .idx { grid-row: span 2; }
+      .foot > span:last-child { grid-column: 2; border-left: 0; border-top: var(--rule); padding: 14px var(--cell); }
     }
   </style>
 </head>
 <body>
-  <header class="top">
-    <span class="name">Vishakha Ruhela</span>
-    <a href="viltupedia/" class="pill">✦ Viltupedia</a>
-  </header>
+  <div class="frame">
+    <header class="top">
+      <span class="idx">✦</span>
+      <span class="name">Vishakha Ruhela</span>
+      <a href="viltupedia/" class="enter">Enter Viltupedia →</a>
+    </header>
 
-  <main>
-    <div class="status">Portfolio under construction</div>
-    <h1 class="mark">My portfolio is on its way. <em>It’s being built right now.</em></h1>
-    <p class="lede">In the meantime, wander through Viltupedia, my open archive of references, research and curiosities.</p>
+    <div class="line"><span class="idx"></span><div class="status">Portfolio under construction</div></div>
+    <div class="line"><span class="idx">01</span><h1>My portfolio is on its way. <em>It’s being built right now.</em></h1></div>
+    <div class="line"><span class="idx"></span><p class="lede">In the meantime, wander through Viltupedia, my open archive of references, research and curiosities.</p></div>
 
-    <nav class="doors">
+    <nav class="doors" aria-label="Viltupedia sections">
+      <span class="idx">02</span>
       <a class="door" href="viltupedia/">
-        <b>Viltupedia</b><span>Visual references, collected in multiverses.</span><i>Enter →</i>
+        <span class="n">A</span><b>Viltupedia</b><span>Visual references, collected in multiverses.</span><i>Enter →</i>
       </a>
       <a class="door" href="viltupedia/#/repository">
-        <b>Repository</b><span>A globally inclusive repository for design: archives, foundries, tools, people and writing.</span><i>Explore →</i>
+        <span class="n">B</span><b>Repository</b><span>A globally inclusive repository for design: archives, foundries, tools, people and writing.</span><i>Explore →</i>
       </a>
       <a class="door" href="viltupedia/#/curiosities">
-        <b>Curiosities</b><span>What I’ve read, watched and listened to.</span><i>Browse →</i>
+        <span class="n">C</span><b>Curiosities</b><span>What I’ve read, watched and listened to.</span><i>Browse →</i>
       </a>
     </nav>
-  </main>
 
-  <footer>
-    <span>© Vishakha Ruhela</span>
-    <span>vishakharuhela.com</span>
-  </footer>
+    <footer class="foot">
+      <span class="idx"></span>
+      <span>© Vishakha Ruhela</span>
+      <span>vishakharuhela.com</span>
+    </footer>
+  </div>
 </body>
 </html>
