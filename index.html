@@ -3,30 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Viltupedia</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='1' width='6' height='6' fill='%23222'/><rect x='9' y='1' width='6' height='6' fill='%23bbb'/><rect x='1' y='9' width='6' height='6' fill='%23bbb'/><rect x='9' y='9' width='6' height='6' fill='%23222'/></svg>">
-  <link rel="stylesheet" href="style.css">
+  <title>Vishakha Ruhela</title>
+  <meta name="description" content="Vishakha Ruhela — design portfolio, and Viltupedia, an archive of references, a globally inclusive design repository and curiosities.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text x='0' y='14' font-size='15' fill='%2311140a'>✦</text></svg>">
+  <link rel="stylesheet" href="assets/tokens.css?v=3">
+  <link rel="stylesheet" href="assets/portfolio.css?v=3">
 </head>
-<body>
-  <header class="top">
-    <a href="#/" class="logo" id="site-title">Viltupedia</a>
-    <nav class="nav">
-      <a href="#/" data-nav="channels">Multiverses</a>
-      <a href="#/all" data-nav="all">All galaxies</a>
+<body data-page="index">
+  <header class="site-head">
+    <a href="./" class="name">Vishakha Ruhela</a>
+    <nav class="site-nav">
+      <a href="./" data-nav="index">Work</a>
+      <a href="viltupedia/" class="viltu">Viltupedia</a>
+      <a href="about.html" data-nav="about">About</a>
     </nav>
-    <div class="top-right">
-      <span id="sync-status" class="sync" aria-live="polite"></span>
-      <button id="add-btn" class="btn btn--dark" hidden>+ Add</button>
-      <button id="settings-btn" class="btn">Settings</button>
-    </div>
   </header>
-
-  <main id="app"></main>
-
-  <div id="drop-overlay" hidden><div class="drop-overlay__inner">Drop to add</div></div>
-  <div id="modal-root"></div>
-  <div id="toast" role="status" hidden></div>
-
-  <script src="app.js" type="module"></script>
+  <main id="page"></main>
+  <footer class="site-foot">
+    <span>© Vishakha Ruhela</span>
+    <a href="viltupedia/" class="mark">Viltupedia — references, repository, curiosities</a>
+  </footer>
+  <script src="assets/portfolio.js?v=3"></script>
 </body>
 </html>
