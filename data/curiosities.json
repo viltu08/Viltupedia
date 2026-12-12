@@ -2,11 +2,11 @@
  "channels": [],
  "blocks": [
   {
+   "channels": [],
+   "tags": [],
    "id": "mxkzytm3c62u0",
    "created": "2026-12-12T22:39:21.963Z",
    "title": "Into The Wild",
-   "tags": [],
-   "channels": [],
    "type": "media",
    "kind": "film",
    "creator": "Sean Penn",
@@ -1732,7 +1732,7 @@
    "created": "2026-12-12T17:14:55.915Z",
    "type": "media",
    "kind": "film",
-   "title": "Capernaum",
+   "title": "Capharnaüm",
    "creator": "Nadine Labaki",
    "year": "2018",
    "status": "done",
