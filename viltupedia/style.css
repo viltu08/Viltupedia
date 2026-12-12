@@ -370,3 +370,58 @@ input[type=file] { color: var(--muted); }
   .media-form { grid-template-columns: 100px 1fr; }
   .shelf { font-size: 26px; }
 }
+
+/* ================================================================ grid / list toggle */
+.toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: -28px 0 30px; }
+.toolbar .chips { margin: 0; }
+.view-toggle { flex: none; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.view-toggle button { display: flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; padding: 5px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.view-toggle svg { width: 12px; height: 12px; fill: currentColor; }
+.view-toggle button:hover { color: var(--fg); }
+.view-toggle button.active { background: var(--fg); color: var(--bg); }
+
+/* list view */
+.rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 260px) 120px; gap: 20px; align-items: center;
+  padding: 10px 12px; border-bottom: 1px solid var(--line); transition: background .15s;
+}
+.row:hover, .row:focus-visible { background: var(--surface); outline: none; }
+.row:hover .row__title { color: var(--accent); }
+.row__thumb { position: relative; width: 64px; height: 48px; border-radius: 5px; overflow: hidden; background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center; }
+.row__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.row__thumb img.shot { object-position: top; }
+.row__thumb span { display: none; font-family: var(--serif); font-size: 22px; color: var(--muted); }
+.row__thumb.is-broken img { display: none; }
+.row__thumb.is-broken span { display: block; }
+.row--text .row__thumb { background: var(--paper); }
+.row--text .row__thumb span { color: var(--paper-ink); }
+.row--media .row__thumb { width: 40px; height: 60px; justify-self: center; box-shadow: 0 6px 14px -8px rgba(0,0,0,.9); }
+.row--media.row .row__thumb.is-broken { background: var(--paper); }
+.row--media .row__thumb.is-broken span { color: var(--paper-ink); }
+.row__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.row__title { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+.row__sub { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row__tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.row__count { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.row__date { font-family: var(--mono); font-size: 11px; color: var(--faint); text-align: right; white-space: nowrap; }
+.row.is-pending { opacity: .5; }
+.row__strip { width: 64px; height: 48px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; border-radius: 5px; overflow: hidden; background: var(--surface-2); }
+.row__strip div { background-size: cover; background-position: center top; }
+.row--new { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px dashed var(--line); cursor: pointer;
+  padding: 16px 12px; font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--muted); }
+.row--new:hover { color: var(--accent); background: none; }
+.rows .shelf { margin: 30px 0 8px; }
+.rows .shelf:first-child { margin-top: 6px; }
+.rows--media { border-top: 0; }
+
+@media (max-width: 760px) {
+  .toolbar { margin-top: -18px; flex-direction: column-reverse; align-items: stretch; }
+  .view-toggle { align-self: flex-end; }
+  .row { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; padding: 10px 4px; }
+  .row__tags { display: none; }
+  .row__thumb, .row__strip { width: 52px; height: 40px; }
+  .row--media .row__thumb { width: 36px; height: 54px; }
+}

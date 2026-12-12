@@ -41,7 +41,9 @@ const SHOW_CARD_TAGS = true;       // small tag labels under each galaxy
 
 let settings = loadSettings();
 const store = Object.fromEntries(SECTIONS.map(s => [s.id, emptyData()]));
-const state = { loaded: false, pending: new Set(), error: null, filter: null, filterKey: '', detailTab: 'preview' };
+const LAYOUT_KEY = 'viltupedia:layout';
+function loadLayout() { try { return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; } }
+const state = { layout: loadLayout(), loaded: false, pending: new Set(), error: null, filter: null, filterKey: '', detailTab: 'preview' };
 const localUrls = new Map();
 
 function emptyData() { return { channels: [], blocks: [] }; }
@@ -276,7 +278,7 @@ document.addEventListener('error', e => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement)) return;
   const path = img.dataset.path;
-  if (img.dataset.fellBack || !isOwner() || !path || /^https?:/.test(path)) { img.closest('.block__box, .detail__stage')?.classList.add('is-broken'); return; }
+  if (img.dataset.fellBack || !isOwner() || !path || /^https?:/.test(path)) { img.closest('.block__box, .detail__stage, .row__thumb')?.classList.add('is-broken'); return; }
   img.dataset.fellBack = '1';     // freshly committed: Pages may not have it yet
   img.src = `https://raw.githubusercontent.com/${settings.owner}/${settings.repo}/${branch()}/${path}`;
 }, true);
@@ -471,6 +473,47 @@ function blockHTML(b, route) {
   </a>`;
 }
 
+function rowHTML(b, route) {
+  const href = `${route.base}/b/${encodeURIComponent(b.id)}`;
+  const pending = state.pending.has(b.id) ? ' is-pending' : '';
+  const p = previewImg(b);
+  let title = b.title, sub = '', fallback = '', date = fmtDate(b.created);
+  if (b.type === 'link') { title = b.title || domainOf(b.url); sub = domainOf(b.url); fallback = '↗'; }
+  else if (b.type === 'text') { title = b.title || String(b.text || '').replace(/\s+/g, ' ').slice(0, 120); fallback = 'Aa'; }
+  else if (b.type === 'image') { sub = b.source ? domainOf(b.source) : b.width ? `${b.width}×${b.height}` : ''; fallback = '▢'; }
+  else if (b.type === 'media') {
+    sub = [b.creator, b.year, KINDS[b.kind]].filter(Boolean).join(' · ');
+    date = b.status === 'done' ? (b.finished ? fmtDate(b.finished) : 'Finished') : STATUSES[b.status] || '';
+    fallback = (b.title || '?').slice(0, 1);
+  }
+  const tags = SHOW_CARD_TAGS ? (b.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join('') : '';
+  return `<a class="row row--${b.type}${pending}" href="${href}" data-id="${esc(b.id)}">
+    <div class="row__thumb${p ? '' : ' is-broken'}">${p ? `<img loading="lazy" draggable="false" src="${esc(p.src)}" ${p.path ? `data-path="${esc(p.path)}"` : ''} class="${p.cls}" alt="">` : ''}<span>${esc(fallback)}</span></div>
+    <div class="row__main"><span class="row__title">${esc(title) || 'Untitled'}</span>${sub ? `<span class="row__sub">${esc(sub)}</span>` : ''}</div>
+    <div class="row__tags">${tags}</div>
+    <div class="row__date">${esc(date)}</div>
+  </a>`;
+}
+function channelRowHTML(c, data, route) {
+  const own = data.blocks.filter(b => b.channels.includes(c.id));
+  const thumbs = own.map(previewImg).filter(Boolean).slice(0, 4)
+    .map(p => `<div style="background-image:url('${esc(p.src).replace(/'/g, '%27')}')"></div>`).join('');
+  return `<a class="row row--channel" href="${route.h('c/' + encodeURIComponent(c.slug))}" data-drop-channel="${esc(c.id)}">
+    <div class="row__strip">${thumbs}</div>
+    <div class="row__main"><span class="row__title">${esc(c.title)}</span>${c.description ? `<span class="row__sub">${esc(c.description)}</span>` : ''}</div>
+    <div class="row__tags"><span class="row__count">${plural(own.length, 'galaxy', 'galaxies')}</span></div>
+    <div class="row__date">${timeAgo(new Date(lastTouched(data, c) || Date.now()).toISOString())}</div>
+  </a>`;
+}
+function toolbar(filtersHTML = '') {
+  const btn = (id, label, icon) => `<button data-layout="${id}" class="${state.layout === id ? 'active' : ''}" aria-pressed="${state.layout === id}" title="${label} view">${icon}<span>${label}</span></button>`;
+  return `<div class="toolbar">${filtersHTML || '<span></span>'}
+    <div class="view-toggle" role="group" aria-label="Layout">
+      ${btn('grid', 'Grid', '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="5" height="5"/><rect x="8" y="1" width="5" height="5"/><rect x="1" y="8" width="5" height="5"/><rect x="8" y="8" width="5" height="5"/></svg>')}
+      ${btn('list', 'List', '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1.5" width="12" height="2"/><rect x="1" y="6" width="12" height="2"/><rect x="1" y="10.5" width="12" height="2"/></svg>')}
+    </div></div>`;
+}
+
 function renderSections(route) {
   $('#sections').innerHTML = SECTIONS.map(s =>
     `<a href="#/${s.prefix}" class="${s.id === route.sec.id ? 'active' : ''}">${esc(s.label)}</a>`).join('');
@@ -518,10 +561,10 @@ function render() {
         ${subnav(route)}
         ${owner ? '<div class="hint">Paste or drop anything here to add it unsorted, or drop it onto a multiverse.</div>' : ''}
       </div>
-      <div class="grid">
-        ${owner ? '<button class="channel-card channel-card--new" data-action="new-channel">+ New multiverse</button>' : ''}
-        ${cards}
-      </div>
+      ${toolbar()}
+      ${state.layout === 'list'
+        ? `<div class="rows">${owner ? '<button class="row row--new" data-action="new-channel">+ New multiverse</button>' : ''}${data.channels.slice().sort((a, b) => lastTouched(data, b) - lastTouched(data, a)).map(c => channelRowHTML(c, data, route)).join('')}</div>`
+        : `<div class="grid">${owner ? '<button class="channel-card channel-card--new" data-action="new-channel">+ New multiverse</button>' : ''}${cards}</div>`}
       ${!data.channels.length && !owner ? '<div class="empty">Nothing here yet.</div>' : ''}`;
   } else {
     let head;
@@ -553,14 +596,16 @@ function render() {
         <button class="chip ${!f ? 'active' : ''}" data-filter="">All <span>${all.length}</span></button>
         ${filters.slice(0, 40).map(x => `<button class="chip ${f && f.id === x.id ? 'active' : ''}" data-filter="${esc(x.id)}">${esc(x.label)} <span>${x.n}</span></button>`).join('')}
       </div>` : '';
+    const asList = state.layout === 'list';
+    const item = b => asList ? rowHTML(b, route) : blockHTML(b, route);
     let grid;
     if (!list.length) grid = `<div class="empty">${owner ? (sec.id === 'curiosities' ? 'Empty. Use + Add, or paste a cover or a title.' : 'Empty. Paste or drop something to start.') : 'Nothing here yet.'}</div>`;
     else if (sec.id === 'curiosities') {
       let last = null, html = '';
-      for (const b of list) { const s = shelfOf(b); if (s !== last) { html += `<h3 class="shelf">${esc(s)}</h3>`; last = s; } html += blockHTML(b, route); }
-      grid = `<div class="grid grid--media">${html}</div>`;
-    } else grid = `<div class="grid">${list.map(b => blockHTML(b, route)).join('')}</div>`;
-    app.innerHTML = head + chips + grid;
+      for (const b of list) { const s = shelfOf(b); if (s !== last) { html += `<h3 class="shelf">${esc(s)}</h3>`; last = s; } html += item(b); }
+      grid = asList ? `<div class="rows rows--media">${html}</div>` : `<div class="grid grid--media">${html}</div>`;
+    } else grid = asList ? `<div class="rows">${list.map(item).join('')}</div>` : `<div class="grid">${list.map(item).join('')}</div>`;
+    app.innerHTML = head + toolbar(chips) + grid;
   }
   renderBlockModal(route);
 }
@@ -1036,6 +1081,8 @@ function openSettings() {
 /* ------------------------------------------------------------------ global events */
 
 document.addEventListener('click', e => {
+  const lay = e.target.closest('[data-layout]');
+  if (lay) { state.layout = lay.dataset.layout; try { localStorage.setItem(LAYOUT_KEY, state.layout); } catch {} render(); return; }
   const chip = e.target.closest('[data-filter]');
   if (chip) { state.filter = chip.dataset.filter || null; render(); return; }
   const tab = e.target.closest('[data-tab]');
