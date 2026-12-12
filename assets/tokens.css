@@ -1,0 +1,28 @@
+/* Vishakha Ruhela — shared design tokens.
+   Loaded by the portfolio AND by Viltupedia, so both stay in the same family.
+   Change fonts, the accent colour or the mark here and both sides follow. */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+:root {
+  /* type */
+  --serif: "Instrument Serif", Georgia, serif;           /* display */
+  --font:  "Space Grotesk", "Helvetica Neue", Arial, sans-serif; /* text */
+  --mono:  "JetBrains Mono", ui-monospace, Menlo, monospace;     /* labels */
+
+  /* signal colour */
+  --accent: #c8ff3d;
+  --accent-ink: #11140a;
+  --danger: #ff6b4a;
+
+  /* paper */
+  --paper: #efe9dc;
+  --paper-ink: #1d1b17;
+
+  /* scale */
+  --radius: 12px;
+  --space-1: 4px;  --space-2: 8px;  --space-3: 16px;
+  --space-4: 24px; --space-5: 40px; --space-6: 64px;
+}
+
+/* the family mark: put class="mark" on any element to prefix it with ✦ */
+.mark::before { content: "✦"; font-style: normal; color: var(--accent); margin-right: .45em; font-size: .55em; vertical-align: .55em; }
