@@ -1,13 +1,11 @@
-/* Vishakha Ruhela — shared design tokens.
-   Loaded by the portfolio AND by Viltupedia, so both stay in the same family.
-   Change fonts, the accent colour or the mark here and both sides follow. */
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Datatype:wght@100..900&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600&display=swap');
 
 :root {
   /* type */
   --serif: "Instrument Serif", Georgia, serif;           /* display */
   --font:  "Space Grotesk", "Helvetica Neue", Arial, sans-serif; /* text */
-  --mono:  "JetBrains Mono", ui-monospace, Menlo, monospace;     /* labels */
+  --mono:  "Datatype", "JetBrains Mono", ui-monospace, Menlo, monospace; /* labels and metadata */
 
   /* signal colour */
   --accent: #c8ff3d;
