@@ -4,8 +4,6 @@
 //   Repository   the globally inclusive design repository (links with tags)
 //   Curiosities  books, films, shows and podcasts (covers)
 
-
-
 const ROOT = '../';                 // repo root, relative to this page
 const SETTINGS_KEY = 'scrapbook:settings';
 const MEDIA_DIR = 'media';
@@ -33,7 +31,8 @@ const STATUSES = { done: 'Finished', progress: 'In progress', want: 'Someday' };
 // Display switches. Tags are still saved on every galaxy; these only control what is shown.
 const SHOW_TAG_FILTERS = false;    // tag chips above the grid in Viltupedia and Repository (Foundry, India…)
 const SHOW_SHELF_FILTERS = true;   // Curiosities chips: Bibliophile's Bookshelf, Cinematic Curiosities, Podcasts and Patter
-const SHOW_CARD_TAGS = true;       // small tag labels under each galaxy
+const SHOW_CARD_TAGS = false;      // tag labels on galaxies (grid, list and the open galaxy)
+const SHOW_TAG_EDITING = false;    // the Tags field when you open a galaxy while connected
 
 /* ------------------------------------------------------------------ state */
 
@@ -725,9 +724,9 @@ function renderBlockModal(route) {
     side = (owner
       ? `${field('title', 'Title', b.title, `placeholder="${esc(displayTitle(b, sec))}"`)}
          <label class="field"><span>Description</span><textarea data-edit="description" placeholder="Notes…">${esc(b.description || '')}</textarea></label>
-         ${field('tags', 'Tags (comma-separated)', (b.tags || []).join(', '), 'placeholder="Archive, India"')}`
+         ${SHOW_TAG_EDITING ? field('tags', 'Tags (comma-separated)', (b.tags || []).join(', '), 'placeholder="Archive, India"') : ''}`
       : `<h2>${esc(displayTitle(b, sec))}</h2>${b.description ? `<div class="notes">${esc(b.description)}</div>` : ''}
-         ${(b.tags || []).length ? `<div class="block__tags">${b.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}`)
+         ${SHOW_CARD_TAGS && (b.tags || []).length ? `<div class="block__tags">${b.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}`)
       + `<div class="kv"><strong>Added</strong>${fmtDate(b.created)}</div>
       ${b.source ? `<div class="kv"><strong>Source</strong><a href="${esc(b.source)}" target="_blank" rel="noopener">${esc(domainOf(b.source))}</a></div>` : ''}
       ${b.type === 'link' ? `<div class="kv"><strong>URL</strong><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url)}</a></div>` : ''}
