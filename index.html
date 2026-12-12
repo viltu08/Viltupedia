@@ -4,25 +4,89 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vishakha Ruhela</title>
-  <meta name="description" content="Vishakha Ruhela — design portfolio, and Viltupedia, an archive of references, a globally inclusive design repository and curiosities.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text x='0' y='14' font-size='15' fill='%2311140a'>✦</text></svg>">
+  <meta name="description" content="Vishakha Ruhela — portfolio coming soon. Meanwhile, explore Viltupedia: visual references, a globally inclusive design repository, and curiosities.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text x='0' y='14' font-size='15' fill='%23c8ff3d'>✦</text></svg>">
   <link rel="stylesheet" href="assets/tokens.css?v=3">
-  <link rel="stylesheet" href="assets/portfolio.css?v=3">
+  <script>
+    // old Viltupedia links (…/#/c/maps) → their new home
+    const fwd = () => { if (/^#\//.test(location.hash)) location.replace('viltupedia/' + location.hash); };
+    fwd(); addEventListener('hashchange', fwd);
+  </script>
+  <style>
+    /* Temporary homepage in the Viltupedia "observatory" style, until the portfolio is ready. */
+    :root { --bg: #0b0c11; --surface: #14161c; --line: #262a34; --fg: #ece7dc; --muted: #8d919c; --faint: #545966; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; color: var(--fg); font: 15px/1.5 var(--font); }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(200,255,61,.07), transparent 45%),
+        radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px; background-attachment: fixed;
+    }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    a { color: inherit; text-decoration: none; }
+
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 36px; border-bottom: 1px solid var(--line); }
+    .name { font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1; }
+    .pill { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 6px 13px; border-radius: 999px; color: var(--accent-ink); background: var(--accent); }
+
+    main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 80px 36px; max-width: 1100px; }
+    .status { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .2; } }
+    h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 8vw, 112px); line-height: .92; letter-spacing: -.02em; margin: 22px 0 26px; }
+    h1 em { color: var(--muted); }
+    .lede { max-width: 620px; font-size: 18px; color: var(--muted); margin: 0 0 48px; }
+
+    .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .door { display: flex; flex-direction: column; gap: 14px; min-height: 190px; padding: 22px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--line); transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .door:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 14px 40px -18px rgba(200,255,61,.35); }
+    .door b { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; }
+    .door span { color: var(--muted); font-size: 14px; }
+    .door i { margin-top: auto; font-style: normal; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
+
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 22px 36px; border-top: 1px solid var(--line);
+      font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); }
+
+    @media (max-width: 760px) {
+      .top, main, footer { padding-left: 18px; padding-right: 18px; }
+      main { padding-top: 48px; padding-bottom: 48px; }
+      .doors { grid-template-columns: 1fr; }
+      .door { min-height: 0; }
+      footer { flex-direction: column; }
+    }
+  </style>
 </head>
-<body data-page="index">
-  <header class="site-head">
-    <a href="./" class="name">Vishakha Ruhela</a>
-    <nav class="site-nav">
-      <a href="./" data-nav="index">Work</a>
-      <a href="viltupedia/" class="viltu">Viltupedia</a>
-      <a href="about.html" data-nav="about">About</a>
-    </nav>
+<body>
+  <header class="top">
+    <span class="name">Vishakha Ruhela</span>
+    <a href="viltupedia/" class="pill">✦ Viltupedia</a>
   </header>
-  <main id="page"></main>
-  <footer class="site-foot">
+
+  <main>
+    <div class="status">Portfolio under construction</div>
+    <h1 class="mark">My portfolio is on its way. <em>It’s being built right now.</em></h1>
+    <p class="lede">In the meantime, wander through Viltupedia, my open archive of references, research and curiosities.</p>
+
+    <nav class="doors">
+      <a class="door" href="viltupedia/">
+        <b>Viltupedia</b><span>Visual references, collected in multiverses.</span><i>Enter →</i>
+      </a>
+      <a class="door" href="viltupedia/#/repository">
+        <b>Repository</b><span>A globally inclusive repository for design: archives, foundries, tools, people and writing.</span><i>Explore →</i>
+      </a>
+      <a class="door" href="viltupedia/#/curiosities">
+        <b>Curiosities</b><span>What I’ve read, watched and listened to.</span><i>Browse →</i>
+      </a>
+    </nav>
+  </main>
+
+  <footer>
     <span>© Vishakha Ruhela</span>
-    <a href="viltupedia/" class="mark">Viltupedia — references, repository, curiosities</a>
+    <span>vishakharuhela.com</span>
   </footer>
-  <script src="assets/portfolio.js?v=3"></script>
 </body>
 </html>
