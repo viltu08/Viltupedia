@@ -3,10 +3,8 @@
 //   Viltupedia   visual references (multiverses of images, links, notes)
 //   Repository   the globally inclusive design repository (links with tags)
 //   Curiosities  books, films, shows and podcasts (covers)
-// Everything is stored in the site's own GitHub repo. Visitors read it; only a browser
-// holding the owner's token (Settings) can write, via the GitHub API.
 
-/* ------------------------------------------------------------------ config */
+
 
 const ROOT = '../';                 // repo root, relative to this page
 const SETTINGS_KEY = 'scrapbook:settings';
@@ -42,7 +40,7 @@ const SHOW_CARD_TAGS = true;       // small tag labels under each galaxy
 let settings = loadSettings();
 const store = Object.fromEntries(SECTIONS.map(s => [s.id, emptyData()]));
 const LAYOUT_KEY = 'viltupedia:layout';
-function loadLayout() { try { return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid'; } catch { return 'grid'; } }
+function loadLayout() { try { return localStorage.getItem(LAYOUT_KEY) === 'grid' ? 'grid' : 'list'; } catch { return 'list'; } }
 const state = { layout: loadLayout(), loaded: false, pending: new Set(), error: null, filter: null, filterKey: '', detailTab: 'preview' };
 const localUrls = new Map();
 
@@ -357,26 +355,39 @@ function snapshotTransfer(dt) {
   return { files, html: dt.getData('text/html') || '', uris: dt.getData('text/uri-list') || '', text: dt.getData('text/plain') || '' };
 }
 function readSnap(snap) {
-  let imgUrl = null, pageUrl = null;
+  let imgUrl = null, pageUrl = null, alt = '';
   if (snap.html) {
     const doc = new DOMParser().parseFromString(snap.html, 'text/html');
-    imgUrl = doc.querySelector('img[src]')?.getAttribute('src') || null;
+    const img = doc.querySelector('img[src]');
+    imgUrl = img?.getAttribute('src') || null;
+    alt = (img?.getAttribute('alt') || img?.getAttribute('title') || '').trim();
     pageUrl = doc.querySelector('a[href^="http"]')?.getAttribute('href') || null;
   }
   const lines = snap.uris.split(/\r?\n/).filter(l => l && !l.startsWith('#'));
-  return { imgUrl, pageUrl, url: (lines[0] || snap.text || '').trim() };
+  return { imgUrl, pageUrl, alt, url: (lines[0] || snap.text || '').trim() };
 }
+/** A readable title from a file name or URL, unless it's a generic one like image.png or IMG_2041. */
+function titleFromName(name) {
+  let n = String(name || '').split(/[?#]/)[0].split('/').pop();
+  try { n = decodeURIComponent(n); } catch {}
+  n = n.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_\-+]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n || n.length < 3 || /^(image|img|photo|pic|picture|screenshot|screen shot|untitled|download|file|unnamed|clipboard)\b/i.test(n)
+    || /^[\d\s]+$/.test(n) || (!/\s/.test(n) && n.length >= 14 && /\d/.test(n)) || /^(dsc|dcim|pxl|img)\s?\d/i.test(n)) return '';
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+const cleanAlt = a => (a && a.length > 2 && !/^(image|img|photo|picture)$/i.test(a)) ? a.slice(0, 140) : '';
 
 async function ingest(snap, route = parseRoute(), channelId = currentChannelId(route)) {
   if (!isOwner()) { toast('Connect GitHub in Settings to add things'); return; }
   const sec = route.sec.id;
   if (sec === 'curiosities') return mediaDialog({ snap, channelId });
-  const { imgUrl, pageUrl, url } = readSnap(snap);
+  const { imgUrl, pageUrl, url, alt } = readSnap(snap);
   const httpImg = imgUrl && /^https?:/i.test(imgUrl) ? imgUrl : null;
-  if (snap.files.length) { for (const f of snap.files) await addImageBlob(sec, f, { source: httpImg || pageUrl }, channelId); return; }
-  if (imgUrl?.startsWith('data:image/')) return addImageBlob(sec, await (await fetch(imgUrl)).blob(), {}, channelId);
-  if (httpImg) return addImageUrl(sec, httpImg, {}, channelId);
-  if (isUrl(url)) return looksLikeImageUrl(url) ? addImageUrl(sec, url, {}, channelId) : addLink(sec, url, channelId);
+  const fromPage = cleanAlt(alt) || titleFromName(httpImg);
+  if (snap.files.length) { for (const f of snap.files) await addImageBlob(sec, f, { source: httpImg || pageUrl, title: fromPage || titleFromName(f.name) }, channelId); return; }
+  if (imgUrl?.startsWith('data:image/')) return addImageBlob(sec, await (await fetch(imgUrl)).blob(), { title: cleanAlt(alt) }, channelId);
+  if (httpImg) return addImageUrl(sec, httpImg, { title: fromPage }, channelId);
+  if (isUrl(url)) return looksLikeImageUrl(url) ? addImageUrl(sec, url, { title: titleFromName(url) }, channelId) : addLink(sec, url, channelId);
   if (snap.text.trim()) return addText(sec, snap.text.trim(), channelId);
   toast('Nothing to add there');
 }
@@ -415,6 +426,29 @@ document.addEventListener('dragend', () => { internalDrag = false; });
 
 const app = $('#app');
 
+/** Name shown for a galaxy. Untitled images are named after their multiverse and numbered in order added. */
+let nameCache = { data: null, len: -1, map: new Map() };
+function displayTitle(b, sec) {
+  if (b.title) return b.title;
+  if (b.type === 'link') return domainOf(b.url);
+  if (b.type === 'text') return String(b.text || '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Note';
+  if (b.type === 'media') return 'Untitled';
+  const data = store[sec];
+  if (nameCache.data !== data || nameCache.len !== data.blocks.length) {
+    const map = new Map(), counters = new Map(), chTitle = new Map(data.channels.map(c => [c.id, c.title]));
+    data.blocks.filter(x => x.type === 'image' && !x.title).slice().sort((a, b) => String(a.created).localeCompare(String(b.created)))
+      .forEach(x => {
+        const name = chTitle.get((x.channels || []).find(id => chTitle.has(id))) || 'Image';
+        const n = (counters.get(name) || 0) + 1; counters.set(name, n);
+        map.set(x.id, `${name} ${String(n).padStart(2, '0')}`);
+      });
+    nameCache = { data, len: data.blocks.length, map };
+  }
+  return nameCache.map.get(b.id) || 'Image';
+}
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+const byTitle = sec => (a, b) => collator.compare(displayTitle(a, sec), displayTitle(b, sec));
+
 function blocksFor(route) {
   const { blocks, channels } = store[route.sec.id];
   let list = blocks;
@@ -422,12 +456,13 @@ function blocksFor(route) {
     const ch = channels.find(c => c.slug === route.slug);
     list = ch ? blocks.filter(b => b.channels.includes(ch.id)) : [];
   }
-  if (route.sec.id === 'curiosities') list = sortMedia(list);
-  return list;
+  if (route.sec.id === 'curiosities') return sortMedia(list);
+  return list.slice().sort(byTitle(route.sec.id));
 }
 function sortMedia(list) {
-  const key = b => b.status === 'progress' ? '9999' : b.status === 'want' ? '0000' : (b.finished || b.created || '');
-  return list.slice().sort((a, b) => key(b).localeCompare(key(a)));
+  const key = b => b.status === 'progress' ? '9999' : b.status === 'want' ? '0000' : String(b.finished || b.created || '').slice(0, 4);
+  const t = byTitle('curiosities');
+  return list.slice().sort((a, b) => key(b).localeCompare(key(a)) || t(a, b));
 }
 const shelfOf = b => b.status === 'progress' ? 'Now' : b.status === 'want' ? 'Someday' : String(b.finished || b.created || '').slice(0, 4) || 'Undated';
 
@@ -452,13 +487,13 @@ function previewImg(b) {
 function blockHTML(b, route) {
   const href = `${route.base}/b/${encodeURIComponent(b.id)}`;
   const pending = state.pending.has(b.id) ? ' is-pending' : '';
-  let inner = '', title = b.title, sub = '';
+  let inner = '', title = displayTitle(b, route.sec.id), sub = '';
   if (b.type === 'image') {
     inner = `<img loading="lazy" draggable="false" src="${esc(imgSrc(b.src))}" data-path="${esc(b.src)}" alt="${esc(b.title)}">${b.remote ? '<span class="badge">linked</span>' : ''}`;
   } else if (b.type === 'text') {
     inner = esc(String(b.text || '').slice(0, 600));
   } else if (b.type === 'link') {
-    title = b.title || domainOf(b.url); sub = domainOf(b.url);
+    sub = domainOf(b.url);
     inner = `<img class="shot" loading="lazy" draggable="false" src="${esc(thumbFor(b.url))}" alt="">
       <div class="link-fallback"><div class="link-card__title">${esc(b.title || b.url.replace(/^https?:\/\/(www\.)?/, ''))}</div><div class="link-card__domain">↗ ${esc(domainOf(b.url))}</div></div>`;
   } else if (b.type === 'media') {
@@ -477,9 +512,9 @@ function rowHTML(b, route) {
   const href = `${route.base}/b/${encodeURIComponent(b.id)}`;
   const pending = state.pending.has(b.id) ? ' is-pending' : '';
   const p = previewImg(b);
-  let title = b.title, sub = '', fallback = '', date = fmtDate(b.created);
-  if (b.type === 'link') { title = b.title || domainOf(b.url); sub = domainOf(b.url); fallback = '↗'; }
-  else if (b.type === 'text') { title = b.title || String(b.text || '').replace(/\s+/g, ' ').slice(0, 120); fallback = 'Aa'; }
+  let title = displayTitle(b, route.sec.id), sub = '', fallback = '', date = fmtDate(b.created);
+  if (b.type === 'link') { sub = domainOf(b.url); fallback = '↗'; }
+  else if (b.type === 'text') { fallback = 'Aa'; }
   else if (b.type === 'image') { sub = b.source ? domainOf(b.source) : b.width ? `${b.width}×${b.height}` : ''; fallback = '▢'; }
   else if (b.type === 'media') {
     sub = [b.creator, b.year, KINDS[b.kind]].filter(Boolean).join(' · ');
@@ -543,7 +578,7 @@ function render() {
   if (!state.loaded) { app.innerHTML = '<p class="hint">Loading…</p>'; return; }
 
   if (route.view === 'channels') {
-    const cards = data.channels.slice().sort((a, b) => lastTouched(data, b) - lastTouched(data, a)).map(c => {
+    const cards = data.channels.slice().sort((a, b) => collator.compare(a.title, b.title)).map(c => {
       const own = data.blocks.filter(b => b.channels.includes(c.id));
       const thumbs = own.map(previewImg).filter(Boolean).slice(0, 6)
         .map(p => `<div style="background-image:url('${esc(p.src).replace(/'/g, '%27')}')"></div>`).join('');
@@ -563,7 +598,7 @@ function render() {
       </div>
       ${toolbar()}
       ${state.layout === 'list'
-        ? `<div class="rows">${owner ? '<button class="row row--new" data-action="new-channel">+ New multiverse</button>' : ''}${data.channels.slice().sort((a, b) => lastTouched(data, b) - lastTouched(data, a)).map(c => channelRowHTML(c, data, route)).join('')}</div>`
+        ? `<div class="rows">${owner ? '<button class="row row--new" data-action="new-channel">+ New multiverse</button>' : ''}${data.channels.slice().sort((a, b) => collator.compare(a.title, b.title)).map(c => channelRowHTML(c, data, route)).join('')}</div>`
         : `<div class="grid">${owner ? '<button class="channel-card channel-card--new" data-action="new-channel">+ New multiverse</button>' : ''}${cards}</div>`}
       ${!data.channels.length && !owner ? '<div class="empty">Nothing here yet.</div>' : ''}`;
   } else {
@@ -688,10 +723,10 @@ function renderBlockModal(route) {
          ${b.url ? `<div class="kv"><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(domainOf(b.url))} ↗</a></div>` : ''}`;
   } else {
     side = (owner
-      ? `${field('title', 'Title', b.title, 'placeholder="Untitled"')}
+      ? `${field('title', 'Title', b.title, `placeholder="${esc(displayTitle(b, sec))}"`)}
          <label class="field"><span>Description</span><textarea data-edit="description" placeholder="Notes…">${esc(b.description || '')}</textarea></label>
          ${field('tags', 'Tags (comma-separated)', (b.tags || []).join(', '), 'placeholder="Archive, India"')}`
-      : `<h2>${esc(b.title || (b.url ? domainOf(b.url) : 'Untitled'))}</h2>${b.description ? `<div class="notes">${esc(b.description)}</div>` : ''}
+      : `<h2>${esc(displayTitle(b, sec))}</h2>${b.description ? `<div class="notes">${esc(b.description)}</div>` : ''}
          ${(b.tags || []).length ? `<div class="block__tags">${b.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}`)
       + `<div class="kv"><strong>Added</strong>${fmtDate(b.created)}</div>
       ${b.source ? `<div class="kv"><strong>Source</strong><a href="${esc(b.source)}" target="_blank" rel="noopener">${esc(domainOf(b.source))}</a></div>` : ''}
@@ -842,7 +877,7 @@ function addDialog() {
     async fd => {
       const channel = fd.get('channel') || null;
       const files = fd.getAll('files').filter(f => f && f.size);
-      for (const f of files) await addImageBlob(sec, f, {}, channel);
+      for (const f of files) await addImageBlob(sec, f, { title: titleFromName(f.name) }, channel);
       const text = (fd.get('text') || '').trim();
       if (text) await ingest({ files: [], html: '', uris: '', text }, route, channel);
       if (!files.length && !text) { toast('Nothing to add'); return false; }
