@@ -1,6 +1,4 @@
-// Vishakha Ruhela — homepage.
-// All content comes from portfolio/content.json. Edit that file to add projects, WXY work, recognition and the bio.
-// Sections are big-type accordion rows. "panels" sections open into full-screen project panels that snap into view.
+
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isExternal = url => /^(https?:)?\/\//i.test(url || '') || /^mailto:/i.test(url || '');
@@ -35,6 +33,7 @@ function visualHTML(v = {}) {
 function panelHTML(it, i, n) {
   const main = (it.links || []).find(l => l.url && !isExternal(l.url));
   return `<article class="panel" data-i="${i}">
+    <div class="cell-idx panel__idx">${String(i + 1).padStart(2, '0')}</div>
     <div class="panel__text">
       ${it.kicker ? `<p class="kicker">${esc(it.kicker)}</p>` : ''}
       <h3 class="panel__title">${main ? `<a href="${esc(main.url)}">${esc(it.title)}</a>` : esc(it.title)}</h3>
@@ -42,7 +41,6 @@ function panelHTML(it, i, n) {
       ${it.role ? `<p class="role"><span>Role</span>${esc(it.role)}</p>` : ''}
       ${it.description ? `<p class="desc">${esc(it.description)}</p>` : ''}
       ${(it.links || []).length ? `<div class="links">${it.links.map(l => linkHTML(l)).join('')}</div>` : ''}
-      <p class="panel__count">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</p>
     </div>
     ${visualHTML(it.visual)}
   </article>`;
@@ -56,24 +54,25 @@ function bodyHTML(sec, num) {
         <span class="bar__count" data-count>01 / ${String(items.length).padStart(2, '0')}</span>
         <button class="bar__close" data-close aria-label="Close ${esc(sec.title)}">Close ×</button>
       </div>
-      ${sec.note ? `<p class="note">${esc(sec.note)}</p>` : ''}
-      <div class="panels">${items.map((it, i) => panelHTML(it, i, items.length)).join('') || '<p class="loading">Nothing here yet.</p>'}</div>`;
+      ${sec.note ? `<div class="line"><span class="cell-idx"></span><p class="note">${esc(sec.note)}</p></div>` : ''}
+      <div class="panels">${items.map((it, i) => panelHTML(it, i, items.length)).join('') || '<div class="line"><span class="cell-idx"></span><p class="loading">Nothing here yet.</p></div>'}</div>`;
   }
   if (sec.type === 'list') {
     const areas = sec.areas || [...new Set((sec.items || []).map(x => x.area).filter(Boolean))];
-    return `<div class="chips" role="group" aria-label="Filter by area">
+    return `<div class="line"><span class="cell-idx"></span><div class="chips" role="group" aria-label="Filter by area">
         <button class="chip is-on" data-area="">All <span>${(sec.items || []).length}</span></button>
         ${areas.map(a => `<button class="chip" data-area="${esc(a)}">${esc(a)} <span>${sec.items.filter(x => x.area === a).length}</span></button>`).join('')}
-      </div>
-      <ul class="list">${(sec.items || []).map(x => {
-        const inner = `<span class="list__t">${esc(x.title)}</span><span class="list__a">${esc(x.area)}</span><span class="list__y">${esc(x.year)}</span>`;
+      </div></div>
+      <ul class="list">${(sec.items || []).map((x, i) => {
+        const inner = `<span class="cell-idx">${String(i + 1).padStart(2, '0')}</span><span class="list__t">${esc(x.title)}</span><span class="list__a">${esc(x.area)}</span><span class="list__y">${esc(x.year)}</span>`;
         return `<li data-area="${esc(x.area)}">${x.url ? `<a href="${esc(x.url)}"${isExternal(x.url) ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>` : `<div>${inner}</div>`}</li>`;
       }).join('')}</ul>`;
   }
   if (sec.type === 'text') {
     return `<div class="text">
+        <span class="cell-idx"></span>
         <div class="text__body">${esc(sec.body).split(/\n{2,}/).map(p => `<p>${p}</p>`).join('')}</div>
-        ${(sec.links || []).length ? `<div class="links links--col">${sec.links.map(l => linkHTML(l)).join('')}</div>` : ''}
+        <div class="links links--col">${(sec.links || []).map(l => linkHTML(l)).join('')}</div>
       </div>`;
   }
   return '';

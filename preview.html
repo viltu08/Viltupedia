@@ -7,7 +7,7 @@
   <meta name="description" content="Vishakha Ruhela — design portfolio.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text x='0' y='14' font-size='15' fill='%2316150f'>✦</text></svg>">
   <link rel="stylesheet" href="assets/tokens.css?v=4">
-  <link rel="stylesheet" href="assets/home.css?v=1">
+  <link rel="stylesheet" href="assets/home.css?v=2">
   <script>
     // old Viltupedia links (…/#/c/maps) → their new home
     const fwd = () => { if (/^#\//.test(location.hash)) location.replace('viltupedia/' + location.hash); };
@@ -15,21 +15,25 @@
   </script>
 </head>
 <body>
-  <header class="top">
-    <a href="./" class="name" id="name">Vishakha Ruhela</a>
-    <a href="viltupedia/" class="top__link">✦ Viltupedia</a>
-  </header>
+  <div class="frame">
+    <header class="top">
+      <span class="cell-idx">✦</span>
+      <a href="./" class="name" id="name">Vishakha Ruhela</a>
+      <a href="viltupedia/" class="top__link">Viltupedia ↗</a>
+    </header>
 
-  <main>
-    <p class="intro" id="intro"></p>
-    <div class="rows" id="rows"><p class="loading">Loading…</p></div>
-  </main>
+    <main>
+      <div class="intro-line"><span class="cell-idx"></span><p class="intro" id="intro"></p></div>
+      <div class="rows" id="rows"><p class="loading">Loading…</p></div>
+    </main>
 
-  <footer class="foot">
-    <span>© Vishakha Ruhela</span>
-    <a href="viltupedia/">Viltupedia ↗</a>
-  </footer>
+    <footer class="foot">
+      <span class="cell-idx"></span>
+      <span>© Vishakha Ruhela</span>
+      <a href="viltupedia/">Viltupedia ↗</a>
+    </footer>
+  </div>
 
-  <script src="assets/home.js?v=1"></script>
+  <script src="assets/home.js?v=2"></script>
 </body>
 </html>
