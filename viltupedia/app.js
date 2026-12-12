@@ -4,6 +4,7 @@
 //   Repository   the globally inclusive design repository (links with tags)
 //   Curiosities  books, films, shows and podcasts (covers)
 
+
 const ROOT = '../';                 // repo root, relative to this page
 const SETTINGS_KEY = 'scrapbook:settings';
 const MEDIA_DIR = 'media';
@@ -459,11 +460,11 @@ function blocksFor(route) {
   return list.slice().sort(byTitle(route.sec.id));
 }
 function sortMedia(list) {
-  const key = b => b.status === 'progress' ? '9999' : b.status === 'want' ? '0000' : String(b.finished || b.created || '').slice(0, 4);
+  const key = b => b.status === 'progress' ? '9999' : b.status === 'want' ? '0000' : String(b.finished || '').slice(0, 4) || '0001';
   const t = byTitle('curiosities');
   return list.slice().sort((a, b) => key(b).localeCompare(key(a)) || t(a, b));
 }
-const shelfOf = b => b.status === 'progress' ? 'Now' : b.status === 'want' ? 'Someday' : String(b.finished || b.created || '').slice(0, 4) || 'Undated';
+const shelfOf = b => b.status === 'progress' ? 'Now' : b.status === 'want' ? 'Someday' : String(b.finished || '').slice(0, 4) || 'Earlier';
 
 function filtersFor(route, list) {
   if (route.sec.id === 'curiosities') {
@@ -1053,6 +1054,67 @@ async function importRepository(file) {
   return { ...stats, total: items.length, multiverses: mvNames.length };
 }
 
+/** Import books, films, shows and podcasts from a spreadsheet (Kind, Title, Creator, Year, Status, Finished on, Cover).
+    Covers are copied into the repo's media/ folder when the source allows it, so they don't depend on another site. */
+async function importCuriosities(file, saveCovers, progress) {
+  if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+  const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+  const ws = wb.Sheets['Curiosities'] || wb.Sheets[wb.SheetNames.find(n => !/how to/i.test(n)) || wb.SheetNames[0]];
+  const rows = window.XLSX.utils.sheet_to_json(ws, { defval: '' });
+  const pick = (r, ...names) => { for (const n of names) { const k = Object.keys(r).find(k => k.trim().toLowerCase() === n); if (k && String(r[k]).trim()) return r[k]; } return ''; };
+  const kindOf = v => { v = String(v).toLowerCase(); return /pod/.test(v) ? 'podcast' : /tv|show|series/.test(v) ? 'tv' : /film|movie|cinema/.test(v) ? 'film' : 'book'; };
+  const statusOf = v => { v = String(v).toLowerCase(); return /progress|now|reading|watching/.test(v) ? 'progress' : /some|want|later/.test(v) ? 'want' : 'done'; };
+  const dateOf = v => { if (!v) return ''; if (v instanceof Date) return v.toISOString().slice(0, 10); const s = String(v).trim(); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : /^\d{4}$/.test(s) ? `${s}-01-01` : ''; };
+  const items = rows.map(r => ({
+    kind: kindOf(pick(r, 'kind', 'type')), title: String(pick(r, 'title')).trim(), creator: String(pick(r, 'creator', 'author', 'director')).trim(),
+    year: String(pick(r, 'year')).trim(), status: statusOf(pick(r, 'status')), finished: dateOf(pick(r, 'finished on', 'finished')),
+    cover: String(pick(r, 'cover', 'image')).trim(), notes: String(pick(r, 'notes')).trim(),
+  })).filter(r => r.title);
+  if (!items.length) throw new Error('No rows with a Title found');
+
+  const key = (kind, title) => `${kind === 'tv' ? 'film' : kind}|${title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')}`;
+  const existing = new Map(store.curiosities.blocks.filter(b => b.type === 'media').map(b => [key(b.kind, b.title), b]));
+
+  // copy covers into the repo (skipping ones already saved for that item)
+  let saved = 0, linked = 0;
+  if (saveCovers) {
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i], had = existing.get(key(it.kind, it.title));
+      if (!/^https?:/.test(it.cover)) continue;
+      if (had && had.cover && !/^https?:/.test(had.cover)) { it.cover = had.cover; continue; }
+      progress(`Saving covers ${i + 1} / ${items.length}…`);
+      try {
+        const r = await fetch(it.cover, { mode: 'cors' });
+        const blob = r.ok ? await r.blob() : null;
+        if (!blob || !blob.type.startsWith('image/')) throw new Error('not an image');
+        const up = await uploadImage(blob); await up.done;
+        it.cover = up.path; saved++;
+      } catch { linked++; }
+    }
+  }
+  progress('Saving the list…');
+  const stats = { added: 0, updated: 0 };
+  const now = new Date().toISOString();
+  await change('curiosities', d => {
+    stats.added = 0; stats.updated = 0;
+    const byKey = new Map(d.blocks.filter(b => b.type === 'media').map(b => [key(b.kind, b.title), b]));
+    for (const it of items) {
+      const b = byKey.get(key(it.kind, it.title));
+      const fields = { kind: it.kind, title: it.title, creator: it.creator, year: it.year, status: it.status, finished: it.status === 'done' ? it.finished : '' };
+      if (b) {
+        Object.assign(b, fields);
+        if (it.cover && (!b.cover || /^https?:/.test(b.cover) || !/^https?:/.test(it.cover))) b.cover = it.cover;
+        if (it.notes && !b.description) b.description = it.notes;
+        stats.updated++;
+      } else {
+        const nb = { id: uid(), created: now, type: 'media', ...fields, cover: it.cover, url: '', description: it.notes, tags: [], channels: [] };
+        d.blocks.push(nb); byKey.set(key(nb.kind, nb.title), nb); stats.added++;
+      }
+    }
+  }, `Import curiosities (${items.length})`);
+  return { ...stats, total: items.length, saved, linked };
+}
+
 /* ------------------------------------------------------------------ settings */
 
 function guessRepoFromLocation() {
@@ -1083,7 +1145,10 @@ function openSettings() {
       <label class="field"><span>Token</span><input name="token" type="password" autocomplete="off" placeholder="${settings.token ? '•••••••• (saved)' : 'github_pat_…'}"></label>
     </div>
     ${isOwner() ? `<div class="note"><b>Import into Repository</b><br>Choose the reviewed spreadsheet (.xlsx with Title, Link, Multiverse, Tags). New links are added; links already there get their multiverse and tags updated. Nothing else is touched.
-      <div style="margin-top:10px"><label class="btn">Choose spreadsheet…<input type="file" accept=".xlsx,.xls,.csv" data-import hidden></label> <span data-import-status></span></div></div>` : ''}
+      <div style="margin-top:10px"><label class="btn">Choose spreadsheet…<input type="file" accept=".xlsx,.xls,.csv" data-import hidden></label> <span data-import-status></span></div></div>
+    <div class="note"><b>Import into Curiosities</b><br>Choose a spreadsheet with Kind, Title, Creator, Year, Status and Cover. New items are added; items with the same title and kind are updated. Keep this tab open until it says Done.
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-save-covers checked> Save copies of the covers in the repo (recommended)</label>
+      <div style="margin-top:10px"><label class="btn">Choose spreadsheet…<input type="file" accept=".xlsx,.xls,.csv" data-import-cur hidden></label> <span data-import-cur-status></span></div></div>` : ''}
     <div class="actions">
       ${settings.token ? '<button class="btn" value="disconnect">Disconnect</button><span class="spacer"></span>' : ''}
       <button class="btn" data-dismiss>Close</button>
@@ -1099,6 +1164,16 @@ function openSettings() {
       if (repo.permissions && !repo.permissions.push) throw new Error('That token can read but not write this repo');
     } catch (e) { settings = prev; toast(`Couldn't connect: ${e.message}`, true); return false; }
     saveSettings(next); toast(`Connected to ${next.owner}/${next.repo}`); await load();
+  });
+  const impCur = form.querySelector('[data-import-cur]');
+  if (impCur) impCur.addEventListener('change', async () => {
+    const st = form.querySelector('[data-import-cur-status]');
+    st.textContent = 'Reading…';
+    try {
+      const r = await importCuriosities(impCur.files[0], form.querySelector('[data-save-covers]').checked, t => { st.textContent = t; });
+      st.textContent = `Done: ${r.added} added, ${r.updated} updated${r.saved ? `, ${r.saved} covers saved` : ''}${r.linked ? `, ${r.linked} linked` : ''}.`;
+      toast(`Imported ${r.total} curiosities`, false, { label: 'Open', href: '#/curiosities' });
+    } catch (e) { st.textContent = ''; toast(e.message, true); }
   });
   const imp = form.querySelector('[data-import]');
   if (imp) imp.addEventListener('change', async () => {
