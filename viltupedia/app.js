@@ -32,6 +32,11 @@ const SHELVES = [
 ];
 const STATUSES = { done: 'Finished', progress: 'In progress', want: 'Someday' };
 
+// Display switches. Tags are still saved on every galaxy; these only control what is shown.
+const SHOW_TAG_FILTERS = false;    // tag chips above the grid in Viltupedia and Repository (Foundry, India…)
+const SHOW_SHELF_FILTERS = true;   // Curiosities chips: Bibliophile's Bookshelf, Cinematic Curiosities, Podcasts and Patter
+const SHOW_CARD_TAGS = true;       // small tag labels under each galaxy
+
 /* ------------------------------------------------------------------ state */
 
 let settings = loadSettings();
@@ -426,8 +431,10 @@ const shelfOf = b => b.status === 'progress' ? 'Now' : b.status === 'want' ? 'So
 
 function filtersFor(route, list) {
   if (route.sec.id === 'curiosities') {
+    if (!SHOW_SHELF_FILTERS) return [];
     return SHELVES.map(s => ({ id: s.id, label: s.label, test: b => s.kinds.includes(b.kind), n: list.filter(b => s.kinds.includes(b.kind)).length })).filter(f => f.n);
   }
+  if (!SHOW_TAG_FILTERS) return [];
   const counts = new Map();
   list.forEach(b => (b.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
   return [...counts].sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ id: t, label: t, n, test: b => (b.tags || []).includes(t) }));
@@ -457,7 +464,7 @@ function blockHTML(b, route) {
     inner = (b.cover ? `<img loading="lazy" draggable="false" src="${esc(imgSrc(b.cover))}" data-path="${esc(b.cover)}" alt="">` : '')
       + `<div class="media-fallback"><span>${esc(KINDS[b.kind] || '')}</span>${esc(b.title || 'Untitled')}</div>`;
   }
-  const tags = (b.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const tags = (SHOW_CARD_TAGS ? b.tags || [] : []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join('');
   return `<a class="block block--${b.type}${pending}" href="${href}" data-id="${esc(b.id)}">
     <div class="block__box${b.type === 'media' && !b.cover ? ' is-broken' : ''}">${inner}</div>
     <div class="block__meta"><span class="block__title">${esc(title) || '&nbsp;'}</span>${sub ? `<span class="block__sub">${esc(sub)}</span>` : ''}${tags ? `<span class="block__tags">${tags}</span>` : ''}</div>
