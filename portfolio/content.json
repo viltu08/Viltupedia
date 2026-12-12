@@ -1,0 +1,118 @@
+{
+  "name": "Vishakha Ruhela",
+  "intro": "One line about you and your practice goes here.",
+
+  "sections": [
+    {
+      "id": "the-good-stuff",
+      "title": "The Good Stuff",
+      "type": "panels",
+      "open": true,
+      "items": [
+        {
+          "kicker": "Area · Year",
+          "title": "Example project title",
+          "description": "Two or three sentences on the brief, the idea and the outcome.",
+          "details": ["✦ Exhibited at Venue name"],
+          "links": [{ "label": "View project →", "url": "" }],
+          "visual": { "type": "image", "src": "", "alt": "Describe the image", "credit": "" }
+        },
+        {
+          "kicker": "Area · Year",
+          "title": "Example with a video",
+          "description": "Videos play silently on a loop while this panel is on screen.",
+          "links": [{ "label": "View project →", "url": "" }],
+          "visual": { "type": "video", "src": "", "poster": "", "alt": "Describe the video" }
+        }
+      ]
+    },
+
+    {
+      "id": "more-projects",
+      "title": "More Projects",
+      "type": "list",
+      "areas": ["Type and Language", "Information and Space", "Identity and Digital", "Material and Making"],
+      "items": [
+        { "title": "Example project", "area": "Type and Language", "year": "2024", "url": "" },
+        { "title": "Example project", "area": "Information and Space", "year": "2023", "url": "" },
+        { "title": "Example project", "area": "Identity and Digital", "year": "2022", "url": "" },
+        { "title": "Example project", "area": "Material and Making", "year": "2021", "url": "" }
+      ]
+    },
+
+    {
+      "id": "at-wxy",
+      "title": "At WXY",
+      "type": "panels",
+      "note": "Senior Graphic Designer at WXY Architecture + Urban Planning, New York. Projects below were made with the WXY team.",
+      "items": [
+        {
+          "kicker": "WXY Architecture + Urban Planning · Year",
+          "title": "Example WXY project",
+          "role": "What you did on it, e.g. wayfinding and signage design.",
+          "description": "A short description of the project.",
+          "details": ["Designed as part of the WXY graphics team"],
+          "links": [{ "label": "View on wxystudio.com", "url": "" }],
+          "visual": { "type": "image", "src": "", "alt": "", "credit": "Image: WXY" }
+        }
+      ]
+    },
+
+    {
+      "id": "recognition",
+      "title": "Recognition",
+      "type": "panels",
+      "items": [
+        {
+          "kicker": "Exhibition",
+          "title": "Example exhibition title",
+          "details": ["Venue, City", "Month Year – Month Year"],
+          "role": "Your role, e.g. exhibited designer.",
+          "description": "Optional: a sentence about the show and the work you showed.",
+          "links": [
+            { "label": "Project: Example project →", "url": "" },
+            { "label": "Visit exhibition", "url": "" }
+          ],
+          "visual": { "type": "image", "src": "", "alt": "", "credit": "Photo: Name" }
+        },
+        {
+          "kicker": "Award",
+          "title": "Example award",
+          "details": ["Awarding body", "Year"],
+          "role": "For: the project and your role on it.",
+          "links": [{ "label": "See the award", "url": "" }],
+          "visual": { "type": "image", "src": "", "alt": "" }
+        },
+        {
+          "kicker": "Feature",
+          "title": "Example feature or publication",
+          "details": ["Publication", "Month Year"],
+          "role": "What was featured.",
+          "links": [{ "label": "Read the feature", "url": "" }],
+          "visual": { "type": "image", "src": "", "alt": "" }
+        }
+      ]
+    },
+
+    {
+      "id": "about",
+      "title": "About",
+      "type": "text",
+      "body": "Your bio goes here.\n\nA second paragraph if you need it.",
+      "links": [
+        { "label": "Email", "url": "mailto:you@example.com" },
+        { "label": "CV", "url": "" },
+        { "label": "Instagram", "url": "" },
+        { "label": "LinkedIn", "url": "" }
+      ]
+    },
+
+    {
+      "id": "viltupedia",
+      "title": "Viltupedia",
+      "type": "link",
+      "label": "The archive",
+      "url": "viltupedia/"
+    }
+  ]
+}

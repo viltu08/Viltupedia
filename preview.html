@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vishakha Ruhela</title>
+  <meta name="description" content="Vishakha Ruhela — design portfolio.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text x='0' y='14' font-size='15' fill='%2316150f'>✦</text></svg>">
+  <link rel="stylesheet" href="assets/tokens.css?v=4">
+  <link rel="stylesheet" href="assets/home.css?v=1">
+  <script>
+    // old Viltupedia links (…/#/c/maps) → their new home
+    const fwd = () => { if (/^#\//.test(location.hash)) location.replace('viltupedia/' + location.hash); };
+    fwd(); addEventListener('hashchange', fwd);
+  </script>
+</head>
+<body>
+  <header class="top">
+    <a href="./" class="name" id="name">Vishakha Ruhela</a>
+    <a href="viltupedia/" class="top__link">✦ Viltupedia</a>
+  </header>
+
+  <main>
+    <p class="intro" id="intro"></p>
+    <div class="rows" id="rows"><p class="loading">Loading…</p></div>
+  </main>
+
+  <footer class="foot">
+    <span>© Vishakha Ruhela</span>
+    <a href="viltupedia/">Viltupedia ↗</a>
+  </footer>
+
+  <script src="assets/home.js?v=1"></script>
+</body>
+</html>
