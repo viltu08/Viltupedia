@@ -16,7 +16,7 @@ const SECTIONS = [
     blurb: 'Visual references, collected in multiverses.' },
   { id: 'repository', prefix: 'repository', label: 'Repository', path: 'data/repository.json',
     blurb: 'A globally inclusive repository for design: archives, foundries, tools, people and writing from around the world.' },
-  { id: 'curiosities', prefix: 'curiosities', label: 'Curiosities', path: 'data/curiosities.json', home: 'all',
+  { id: 'curiosities', prefix: 'curiosities', label: 'Curiosities', path: 'data/curiosities.json',
     blurb: 'What I have read, watched and listened to.' },
 ];
 const SEC = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
@@ -31,7 +31,7 @@ const STATUSES = { done: 'Finished', progress: 'In progress', want: 'Someday' };
 
 // Display switches. Tags are still saved on every galaxy; these only control what is shown.
 const SHOW_TAG_FILTERS = false;    // tag chips above the grid in Viltupedia and Repository (Foundry, India…)
-const SHOW_SHELF_FILTERS = true;   // Curiosities chips: Bibliophile's Bookshelf, Cinematic Curiosities, Podcasts and Patter
+const SHOW_SHELF_FILTERS = false;  // old Curiosities chips (now replaced by its three multiverses)
 const SHOW_CARD_TAGS = false;      // tag labels on galaxies (grid, list and the open galaxy)
 const SHOW_TAG_EDITING = false;    // the Tags field when you open a galaxy while connected
 
@@ -43,6 +43,14 @@ const LAYOUT_KEY = 'viltupedia:layout';
 function loadLayout() { try { return localStorage.getItem(LAYOUT_KEY) === 'grid' ? 'grid' : 'list'; } catch { return 'list'; } }
 const state = { layout: loadLayout(), loaded: false, pending: new Set(), error: null, filter: null, filterKey: '', detailTab: 'preview' };
 const localUrls = new Map();
+
+// Curiosities has three fixed multiverses. A galaxy belongs to one by its Kind, so nothing needs sorting by hand.
+const FIXED_CHANNELS = {
+  curiosities: SHELVES.map(s => ({ id: `shelf-${s.id}`, slug: s.id, title: s.label, description: '', created: '2026-01-01T00:00:00Z', kinds: s.kinds })),
+};
+const channelsOf = sec => FIXED_CHANNELS[sec] || store[sec].channels;
+const isFixed = sec => !!FIXED_CHANNELS[sec];
+const inChannel = (b, c) => c.kinds ? c.kinds.includes(b.kind) : (b.channels || []).includes(c.id);
 
 function emptyData() { return { channels: [], blocks: [] }; }
 function normalize(d) {
@@ -302,7 +310,7 @@ function parseRoute() {
 }
 window.addEventListener('hashchange', render);
 const currentChannelId = (r = parseRoute()) =>
-  r.view === 'channel' ? store[r.sec.id].channels.find(c => c.slug === r.slug)?.id || null : null;
+  r.view === 'channel' ? channelsOf(r.sec.id).find(c => c.slug === r.slug)?.id || null : null;
 
 /* ------------------------------------------------------------------ adding */
 
@@ -450,13 +458,12 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'bas
 const byTitle = sec => (a, b) => collator.compare(displayTitle(a, sec), displayTitle(b, sec));
 
 function blocksFor(route) {
-  const { blocks, channels } = store[route.sec.id];
+  const { blocks } = store[route.sec.id];
   let list = blocks;
   if (route.view === 'channel') {
-    const ch = channels.find(c => c.slug === route.slug);
-    list = ch ? blocks.filter(b => b.channels.includes(ch.id)) : [];
+    const ch = channelsOf(route.sec.id).find(c => c.slug === route.slug);
+    list = ch ? blocks.filter(b => inChannel(b, ch)) : [];
   }
-  if (route.sec.id === 'curiosities') return sortMedia(list);
   return list.slice().sort(byTitle(route.sec.id));
 }
 function sortMedia(list) {
@@ -530,7 +537,7 @@ function rowHTML(b, route) {
   </a>`;
 }
 function channelRowHTML(c, data, route) {
-  const own = data.blocks.filter(b => b.channels.includes(c.id));
+  const own = data.blocks.filter(b => inChannel(b, c));
   const thumbs = own.map(previewImg).filter(Boolean).slice(0, 4)
     .map(p => `<div style="background-image:url('${esc(p.src).replace(/'/g, '%27')}')"></div>`).join('');
   return `<a class="row row--channel" href="${route.h('c/' + encodeURIComponent(c.slug))}" data-drop-channel="${esc(c.id)}">
@@ -554,9 +561,7 @@ function renderSections(route) {
     `<a href="#/${s.prefix}" class="${s.id === route.sec.id ? 'active' : ''}">${esc(s.label)}</a>`).join('');
 }
 function subnav(route) {
-  const items = route.sec.home === 'all'
-    ? [['all', 'Shelf', route.view === 'all'], ['multiverses', 'Multiverses', route.view !== 'all']]
-    : [['', 'Multiverses', route.view !== 'all'], ['all', 'All galaxies', route.view === 'all']];
+  const items = [['', 'Multiverses', route.view !== 'all'], ['all', 'All galaxies', route.view === 'all']];
   return `<nav class="subnav">${items.map(([p, l, on]) => `<a href="${route.h(p)}" class="${on ? 'active' : ''}">${l}</a>`).join('')}</nav>`;
 }
 function addHint(route) {
@@ -577,9 +582,10 @@ function render() {
 
   if (!state.loaded) { app.innerHTML = '<p class="hint">Loading…</p>'; return; }
 
+  const chans = channelsOf(sec.id), fixed = isFixed(sec.id);
   if (route.view === 'channels') {
-    const cards = data.channels.slice().sort((a, b) => collator.compare(a.title, b.title)).map(c => {
-      const own = data.blocks.filter(b => b.channels.includes(c.id));
+    const cards = chans.slice().sort((a, b) => collator.compare(a.title, b.title)).map(c => {
+      const own = data.blocks.filter(b => inChannel(b, c));
       const thumbs = own.map(previewImg).filter(Boolean).slice(0, 6)
         .map(p => `<div style="background-image:url('${esc(p.src).replace(/'/g, '%27')}')"></div>`).join('');
       return `<a class="channel-card" href="${route.h('c/' + encodeURIComponent(c.slug))}" data-drop-channel="${esc(c.id)}">
@@ -592,26 +598,26 @@ function render() {
       <div class="page-head">
         <h1 class="mark">${esc(sec.label)}</h1>
         <p>${esc(sec.blurb)}</p>
-        <div class="meta"><span>${plural(data.channels.length, 'multiverse', 'multiverses')}</span><span>${plural(data.blocks.length, 'galaxy', 'galaxies')}</span></div>
+        <div class="meta"><span>${plural(chans.length, 'multiverse', 'multiverses')}</span><span>${plural(data.blocks.length, 'galaxy', 'galaxies')}</span></div>
         ${subnav(route)}
-        ${owner ? '<div class="hint">Paste or drop anything here to add it unsorted, or drop it onto a multiverse.</div>' : ''}
+        ${owner ? `<div class="hint">${fixed ? 'Use + Add, or paste a cover or a title. Each one goes into its multiverse by kind.' : 'Paste or drop anything here to add it unsorted, or drop it onto a multiverse.'}</div>` : ''}
       </div>
       ${toolbar()}
       ${state.layout === 'list'
-        ? `<div class="rows">${owner ? '<button class="row row--new" data-action="new-channel">+ New multiverse</button>' : ''}${data.channels.slice().sort((a, b) => collator.compare(a.title, b.title)).map(c => channelRowHTML(c, data, route)).join('')}</div>`
-        : `<div class="grid">${owner ? '<button class="channel-card channel-card--new" data-action="new-channel">+ New multiverse</button>' : ''}${cards}</div>`}
-      ${!data.channels.length && !owner ? '<div class="empty">Nothing here yet.</div>' : ''}`;
+        ? `<div class="rows">${owner && !fixed ? '<button class="row row--new" data-action="new-channel">+ New multiverse</button>' : ''}${chans.slice().sort((a, b) => collator.compare(a.title, b.title)).map(c => channelRowHTML(c, data, route)).join('')}</div>`
+        : `<div class="grid">${owner && !fixed ? '<button class="channel-card channel-card--new" data-action="new-channel">+ New multiverse</button>' : ''}${cards}</div>`}
+      ${!chans.length && !owner ? '<div class="empty">Nothing here yet.</div>' : ''}`;
   } else {
     let head;
     if (route.view === 'channel') {
-      const ch = data.channels.find(c => c.slug === route.slug);
+      const ch = chans.find(c => c.slug === route.slug);
       if (!ch) { app.innerHTML = `<div class="empty">Multiverse not found. <a href="${route.h('')}">Back</a></div>`; renderBlockModal(route); return; }
       head = `<div class="page-head">
-        <div class="crumb"><a href="${route.h(sec.home === 'all' ? 'multiverses' : '')}">${esc(sec.label)}</a> /</div>
+        <div class="crumb"><a href="${route.h('')}">${esc(sec.label)}</a> /</div>
         <h1>${esc(ch.title)}</h1>
         ${ch.description ? `<p>${esc(ch.description)}</p>` : ''}
         <div class="meta"><span>${plural(blocksFor(route).length, 'galaxy', 'galaxies')}</span><span>Started ${fmtDate(ch.created)}</span>
-          ${owner ? `<button class="btn--link" data-action="edit-channel" data-id="${esc(ch.id)}">Edit multiverse</button>` : ''}</div>
+          ${owner && !fixed ? `<button class="btn--link" data-action="edit-channel" data-id="${esc(ch.id)}">Edit multiverse</button>` : ''}</div>
         ${addHint(route)}
       </div>`;
     } else {
@@ -636,16 +642,15 @@ function render() {
     let grid;
     if (!list.length) grid = `<div class="empty">${owner ? (sec.id === 'curiosities' ? 'Empty. Use + Add, or paste a cover or a title.' : 'Empty. Paste or drop something to start.') : 'Nothing here yet.'}</div>`;
     else if (sec.id === 'curiosities') {
-      let last = null, html = '';
-      for (const b of list) { const s = shelfOf(b); if (s !== last) { html += `<h3 class="shelf">${esc(s)}</h3>`; last = s; } html += item(b); }
-      grid = asList ? `<div class="rows rows--media">${html}</div>` : `<div class="grid grid--media">${html}</div>`;
+      const html = list.map(item).join('');
+      grid = asList ? `<div class="rows">${html}</div>` : `<div class="grid grid--media">${html}</div>`;
     } else grid = asList ? `<div class="rows">${list.map(item).join('')}</div>` : `<div class="grid">${list.map(item).join('')}</div>`;
     app.innerHTML = head + toolbar(chips) + grid;
   }
   renderBlockModal(route);
 }
 function lastTouched(data, c) {
-  const t = data.blocks.filter(b => b.channels.includes(c.id)).map(b => +new Date(b.created));
+  const t = data.blocks.filter(b => inChannel(b, c)).map(b => +new Date(b.created));
   return Math.max(+new Date(c.created || 0), ...t);
 }
 
@@ -695,7 +700,9 @@ function renderBlockModal(route) {
       : `<div class="media-fallback media-fallback--lg"><span>${esc(KINDS[b.kind] || '')}</span>${esc(b.title || 'Untitled')}${owner ? '<em>Paste an image to add a cover</em>' : ''}</div>`;
   }
 
-  const conns = store[sec].channels.map(c => owner
+  const conns = isFixed(sec)
+    ? channelsOf(sec).filter(c => inChannel(b, c)).map(c => `<a href="${route.h('c/' + encodeURIComponent(c.slug))}">${esc(c.title)}</a>`).join('')
+    : store[sec].channels.map(c => owner
     ? `<label><input type="checkbox" data-conn="${esc(c.id)}" ${b.channels.includes(c.id) ? 'checked' : ''}> ${esc(c.title)}</label>`
     : b.channels.includes(c.id) ? `<a href="${route.h('c/' + encodeURIComponent(c.slug))}">${esc(c.title)}</a>` : '').join('');
 
@@ -892,8 +899,8 @@ function addDialog() {
 function mediaDialog({ snap = null, channelId = null, kind = null } = {}) {
   if ($('.modal--small')) return;
   const sec = 'curiosities';
-  const f = state.filter && SHELVES.find(s => s.id === state.filter);
-  kind = kind || (f ? f.kinds[0] : 'book');
+  const inShelf = channelsOf(sec).find(c => c.id === channelId);
+  kind = kind || (inShelf ? inShelf.kinds[0] : 'book');
   let coverBlob = null, coverUrl = '';
   const pre = snap ? readSnap(snap) : {};
   if (snap?.files.length) coverBlob = snap.files[0];
@@ -917,7 +924,6 @@ function mediaDialog({ snap = null, channelId = null, kind = null } = {}) {
           <label class="field"><span>Status</span><select name="status">${Object.entries(STATUSES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
           <label class="field"><span>Finished on</span><input name="finished" type="date" value="${new Date().toISOString().slice(0, 10)}"></label>
         </div>
-        <label class="field"><span>Multiverse</span><select name="channel">${channelOptions(sec, channelId)}</select></label>
       </div>
     </div>
     <input type="hidden" name="url" value="${esc(preUrl)}">
@@ -927,7 +933,7 @@ function mediaDialog({ snap = null, channelId = null, kind = null } = {}) {
       const block = newBlock({
         type: 'media', kind: fd.get('kind'), title: fd.get('title').trim(), creator: fd.get('creator').trim(), year: fd.get('year').trim(),
         status: fd.get('status'), finished: fd.get('status') === 'done' ? fd.get('finished') : '', url: fd.get('url') || '', cover: coverUrl || '',
-      }, fd.get('channel') || null);
+      }, null);
       if (coverBlob) {
         const up = await uploadImage(coverBlob); block.cover = up.path;
         state.pending.add(block.id);
@@ -935,6 +941,7 @@ function mediaDialog({ snap = null, channelId = null, kind = null } = {}) {
       }
       insertBlock(sec, block, `Add ${KINDS[block.kind]}: ${block.title}`);
       if (!/^curiosities/.test(location.hash.replace(/^#\/?/, ''))) location.hash = '#/curiosities';
+      else if (inShelf && !inShelf.kinds.includes(block.kind)) toast(`Added to ${channelsOf(sec).find(c => c.kinds.includes(block.kind)).title}`);
     });
 
   const coverEl = form.querySelector('[data-cover]');
