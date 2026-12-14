@@ -2,11 +2,26 @@
  "channels": [],
  "blocks": [
   {
+   "id": "mxngp7euqus66",
+   "created": "2026-12-14T16:03:19.110Z",
+   "title": "You Can See Everything",
+   "tags": [],
+   "channels": [],
+   "type": "media",
+   "kind": "film",
+   "creator": "Nathan Fielder and Lance Oppenheim",
+   "year": "2026",
+   "status": "done",
+   "finished": "2026-10-27",
+   "url": "",
+   "cover": "media/mxngp7unasygq.webp"
+  },
+  {
+   "channels": [],
+   "tags": [],
    "id": "mxngmpddgalpb",
    "created": "2026-12-14T16:01:22.417Z",
    "title": "The Gilded Age",
-   "tags": [],
-   "channels": [],
    "type": "media",
    "kind": "tv",
    "creator": "Julian Fellowes",
