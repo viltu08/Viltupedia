@@ -2,11 +2,26 @@
  "channels": [],
  "blocks": [
   {
+   "id": "mxnuuoy4y6pys",
+   "created": "2026-12-14T22:39:29.740Z",
+   "title": "Sense and Sensibility",
+   "tags": [],
+   "channels": [],
+   "type": "media",
+   "kind": "film",
+   "creator": "Jane Austen, Georgia Oakley",
+   "year": "2026",
+   "status": "done",
+   "finished": "2026-12-14",
+   "url": "",
+   "cover": "media/mxnuuoybq16l8.png"
+  },
+  {
+   "channels": [],
+   "tags": [],
    "id": "mxngp7euqus66",
    "created": "2026-12-14T16:03:19.110Z",
    "title": "You Can See Everything",
-   "tags": [],
-   "channels": [],
    "type": "media",
    "kind": "film",
    "creator": "Nathan Fielder and Lance Oppenheim",
