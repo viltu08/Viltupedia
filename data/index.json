@@ -39,13 +39,27 @@
  ],
  "blocks": [
   {
-   "id": "mxozpsaq2lhyr",
-   "created": "2026-12-15T17:43:25.058Z",
-   "title": "Annual report, cover, Canada Development Corporation, 1983",
+   "id": "mxozqadwdef66",
+   "created": "2026-12-15T17:43:48.500Z",
+   "title": "Original 75eb59ad2a9d0cb5f166f760a07294d7",
    "tags": [],
    "channels": [
     "mxjnbbuh1v0p8"
    ],
+   "type": "image",
+   "src": "media/mxozqadwdef66.webp",
+   "source": "https://d2w9rnfcy7mm78.cloudfront.net/50466764/original_75eb59ad2a9d0cb5f166f760a07294d7.jpeg?1789507850?bc=0",
+   "width": 1271,
+   "height": 1642
+  },
+  {
+   "channels": [
+    "mxjnbbuh1v0p8"
+   ],
+   "tags": [],
+   "id": "mxozpsaq2lhyr",
+   "created": "2026-12-15T17:43:25.058Z",
+   "title": "Annual report, cover, Canada Development Corporation, 1983",
    "type": "image",
    "src": "media/mxozpsaq2lhyr.webp",
    "source": "https://d2w9rnfcy7mm78.cloudfront.net/53784627/original_4736a8a4a57f5fc8b8e977331dfb00ea.jpg?1796354471?bc=0",
