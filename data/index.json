@@ -39,13 +39,13 @@
  ],
  "blocks": [
   {
-   "id": "mxowrzdrgpuv3",
-   "created": "2026-12-15T16:21:08.703Z",
-   "title": "Original 0b8b17a52f14585d661683818a8a00e7",
-   "tags": [],
    "channels": [
     "mxjnbbuh1v0p8"
    ],
+   "tags": [],
+   "id": "mxowrzdrgpuv3",
+   "created": "2026-12-15T16:21:08.703Z",
+   "title": "Publication Covers 12",
    "type": "image",
    "src": "media/mxowrzdrgpuv3.png",
    "source": "https://d2w9rnfcy7mm78.cloudfront.net/11695600/original_0b8b17a52f14585d661683818a8a00e7.jpg?1619106932?bc=0",
