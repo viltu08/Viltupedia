@@ -53,13 +53,27 @@
  ],
  "blocks": [
   {
-   "id": "my09c5mvbhnql",
-   "created": "2026-12-23T14:58:13.255Z",
-   "title": "SSG Web Post 003",
+   "id": "my0dy0h8sy3z6",
+   "created": "2026-12-23T17:07:11.468Z",
+   "title": "Color | Definition, Perception, Types, & Facts | Britannica",
    "tags": [],
    "channels": [
     "my098vk1g4858"
    ],
+   "type": "image",
+   "src": "media/my0dy0h8sy3z6.png",
+   "source": "https://cdn.britannica.com/62/234462-050-6CDEB78F/color-wheels-RYB-RGB.jpg",
+   "width": 1778,
+   "height": 2000
+  },
+  {
+   "channels": [
+    "my098vk1g4858"
+   ],
+   "tags": [],
+   "id": "my09c5mvbhnql",
+   "created": "2026-12-23T14:58:13.255Z",
+   "title": "SSG Web Post 003",
    "type": "image",
    "src": "media/my09c5mvbhnql.webp",
    "source": "https://pentagram-production.imgix.net/3146d74a-df0d-4ffe-8273-4f9ee703b2f5/SSG_Web_Post_003.jpg?auto=compress%2Cformat&fit=min&fm=jpg&q=80&rect=0%2C0%2C3842%2C2160&w=640&crop=1&fit=crop&h=360&s=4ffab65403d562710ff8feaa43ea7cbc",
