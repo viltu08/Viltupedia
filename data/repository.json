@@ -66,13 +66,13 @@
  ],
  "blocks": [
   {
-   "id": "my08rzu9yz0qz",
-   "created": "2026-12-23T14:42:32.625Z",
-   "title": "Original 0ac5c42605f5be70ad49fd3e565703e0",
-   "tags": [],
    "channels": [
     "my08qbpums8gi"
    ],
+   "tags": [],
+   "id": "my08rzu9yz0qz",
+   "created": "2026-12-23T14:42:32.625Z",
+   "title": "josef albers",
    "type": "image",
    "src": "media/my08rzu9yz0qz.png",
    "source": "https://d2w9rnfcy7mm78.cloudfront.net/1391930/original_0ac5c42605f5be70ad49fd3e565703e0.jpg?1509677147?bc=1",
