@@ -2,11 +2,26 @@
  "channels": [],
  "blocks": [
   {
+   "id": "mxzldqeareoos",
+   "created": "2026-12-23T03:47:36.034Z",
+   "title": "Anora",
+   "tags": [],
+   "channels": [],
+   "type": "media",
+   "kind": "film",
+   "creator": "Sean Baker",
+   "year": "2024",
+   "status": "done",
+   "finished": "2026-12-23",
+   "url": "",
+   "cover": "media/mxzldqytqa3t8.webp"
+  },
+  {
+   "channels": [],
+   "tags": [],
    "id": "mxzld041xk9tn",
    "created": "2026-12-23T03:47:01.969Z",
    "title": "A Complete Unknown",
-   "tags": [],
-   "channels": [],
    "type": "media",
    "kind": "film",
    "creator": "James Mangold",
