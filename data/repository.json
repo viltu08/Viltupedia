@@ -66,13 +66,13 @@
  ],
  "blocks": [
   {
-   "id": "my08yedjk8k62",
-   "created": "2026-12-23T14:47:31.399Z",
-   "title": "Original 66cf68cd3e202f995613d81e9d5f84fc",
-   "tags": [],
    "channels": [
     "my08qbpums8gi"
    ],
+   "tags": [],
+   "id": "my08yedjk8k62",
+   "created": "2026-12-23T14:47:31.399Z",
+   "title": "Apparel",
    "type": "image",
    "src": "media/my08yedjk8k62.png",
    "source": "https://d2w9rnfcy7mm78.cloudfront.net/52972354/original_66cf68cd3e202f995613d81e9d5f84fc.jpg?1795062470?bc=0",
