@@ -59,11 +59,13 @@
  ],
  "blocks": [
   {
+   "channels": [
+    "mxkm8uwkgxo5w"
+   ],
+   "tags": [],
    "id": "my1vh0gdmxxqx",
    "created": "2026-12-24T18:05:37.549Z",
    "title": "",
-   "tags": [],
-   "channels": [],
    "type": "link",
    "url": "https://www.everydaydesignarchive.com/"
   },
