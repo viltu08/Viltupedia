@@ -2,11 +2,26 @@
  "channels": [],
  "blocks": [
   {
+   "id": "my5fqrdqycvwr",
+   "created": "2026-12-27T05:56:23.198Z",
+   "title": "Club Kid",
+   "tags": [],
+   "channels": [],
+   "type": "media",
+   "kind": "film",
+   "creator": "Jordan Firstman",
+   "year": "2026",
+   "status": "done",
+   "finished": "2026-12-27",
+   "url": "",
+   "cover": "media/my5fqrdy2rwzg.png"
+  },
+  {
+   "channels": [],
+   "tags": [],
    "id": "mxzn1hwjc8bfx",
    "created": "2026-12-23T04:34:04.387Z",
    "title": "Dropout",
-   "tags": [],
-   "channels": [],
    "type": "media",
    "kind": "tv",
    "creator": "Michael Showalter, Francesca Gregorini and Erica Watson",
