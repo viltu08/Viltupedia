@@ -63,17 +63,24 @@
    "title": "Icons",
    "description": "",
    "created": "2026-12-30T01:45:50.320Z"
+  },
+  {
+   "id": "my9h8ilxfjpuu",
+   "slug": "type-design",
+   "title": "Type Design",
+   "description": "",
+   "created": "2026-12-30T01:49:15.957Z"
   }
  ],
  "blocks": [
   {
-   "id": "my9h45cunuxr3",
-   "created": "2026-12-30T01:45:52.158Z",
-   "title": "",
-   "tags": [],
    "channels": [
     "my9h43xs2cmod"
    ],
+   "tags": [],
+   "id": "my9h45cunuxr3",
+   "created": "2026-12-30T01:45:52.158Z",
+   "title": "",
    "type": "image",
    "src": "media/my9h45cunuxr3.png",
    "source": null,
