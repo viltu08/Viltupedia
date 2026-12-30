@@ -60,13 +60,27 @@
  ],
  "blocks": [
   {
-   "id": "my9g5zlcxhhwd",
-   "created": "2026-12-30T01:19:18.384Z",
-   "title": "Valentin Mandache on X: \"Bucharest 1930s Art Deco door and window.\" / X",
+   "id": "my9g77hxdzwbd",
+   "created": "2026-12-30T01:20:15.285Z",
+   "title": "The signs and symbols of doors. Opened, closed, locked, unlocked, designed  - portals.",
    "tags": [],
    "channels": [
     "my9g5yixqpndf"
    ],
+   "type": "image",
+   "src": "media/my9g77hxdzwbd.png",
+   "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQK0_L-JWj5TmhsNsy-baOYfum6FPSLbhc4xMk4hVae9E3KUs1ayHFN-gK2&s=10",
+   "width": 495,
+   "height": 619
+  },
+  {
+   "channels": [
+    "my9g5yixqpndf"
+   ],
+   "tags": [],
+   "id": "my9g5zlcxhhwd",
+   "created": "2026-12-30T01:19:18.384Z",
+   "title": "Valentin Mandache on X: \"Bucharest 1930s Art Deco door and window.\" / X",
    "type": "image",
    "src": "media/my9g5zlcxhhwd.png",
    "source": "https://pbs.twimg.com/media/Hasr0dCWsAAJsiw?format=jpg&name=large",
